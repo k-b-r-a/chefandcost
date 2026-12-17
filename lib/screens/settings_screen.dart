@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
@@ -22,6 +23,13 @@ import '../services/app_tutorial_service.dart';
 import '../services/url_launcher_service.dart';
 import '../widgets/gooey_toast.dart';
 import '../theme/app_theme.dart';
+
+final _appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return info.buildNumber.isNotEmpty
+      ? '${info.version}+${info.buildNumber}'
+      : info.version;
+});
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -2014,8 +2022,9 @@ class SettingsAboutScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final db = ref.watch(databaseProvider);
-    final isAlpha = kAppVersion.toLowerCase().contains('alpha');
-    final isBeta = kAppVersion.toLowerCase().contains('beta');
+    final appVersion = ref.watch(_appVersionProvider).value ?? kAppVersion;
+    final isAlpha = appVersion.toLowerCase().contains('alpha');
+    final isBeta = appVersion.toLowerCase().contains('beta');
 
     Widget buildCard({required Widget child, EdgeInsetsGeometry? padding}) {
       return Card(
@@ -2093,7 +2102,7 @@ class SettingsAboutScreen extends ConsumerWidget {
                                 Icon(Icons.verified_outlined, size: 14, color: theme.colorScheme.primary),
                                 const SizedBox(width: 5),
                                 Text(
-                                  'v$kAppVersion',
+                                  'v$appVersion',
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
                                     color: theme.colorScheme.primary,
@@ -2353,7 +2362,7 @@ class SettingsAboutScreen extends ConsumerWidget {
                           showLicensePage(
                             context: context,
                             applicationName: 'Chef&Cost',
-                            applicationVersion: kAppVersion,
+                            applicationVersion: appVersion,
                             applicationIcon: const Padding(
                               padding: EdgeInsets.all(8.0),
                               child: AppIcon(size: 48),

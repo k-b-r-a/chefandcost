@@ -22,7 +22,9 @@ service cloud.firestore {
         'subscriptionExpiresAt',
         'plan',
         'entitlementSource',
-        'purchaseToken'
+        'purchaseToken',
+        'active',
+        'expiresAt'
       ]);
     }
 
@@ -42,7 +44,9 @@ service cloud.firestore {
                          'subscriptionExpiresAt',
                          'plan',
                          'entitlementSource',
-                         'purchaseToken'
+                         'purchaseToken',
+                         'active',
+                         'expiresAt'
                        ]);
       allow delete: if isAuthenticatedOwner(userId);
 
@@ -60,6 +64,8 @@ service cloud.firestore {
         request.auth.uid == entitlementId ||
         ('email' in request.auth.token &&
          request.auth.token.email != null &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true &&
          request.auth.token.email.lower() == entitlementId.lower())
       );
       allow write: if false;

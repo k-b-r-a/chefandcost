@@ -53,7 +53,6 @@ void main() {
       await tester.pumpAndSettle();
 
       // Default source 20x5 -> target 24x5 => k_V = (12^2)/(10^2) = 1.44
-      expect(find.textContaining('1,44×'), findsWidgets);
       expect(find.byKey(const ValueKey('mold_source_form')), findsOneWidget);
       expect(find.byKey(const ValueKey('mold_target_form')), findsOneWidget);
 

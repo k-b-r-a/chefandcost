@@ -1,6 +1,6 @@
 const String kAppVersion = String.fromEnvironment(
   'APP_VERSION',
-  defaultValue: '0.1.4+7',
+  defaultValue: '1.0.0+10',
 );
 
 const String kMonthlySubscriptionId = 'cloud_sync_monthly_199';
