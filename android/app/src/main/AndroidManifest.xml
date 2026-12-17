@@ -1,10 +1,34 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+
+    <!-- Google Play Advertising ID -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+
+    <!-- Google Play Policy: Prevent third-party plugins from injecting USE_EXACT_ALARM without justification -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove"/>
+
     <application
-        android:label="recipetools"
+        android:label="Chef&amp;Cost"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false"
+        android:fullBackupOnly="false"
+        android:hardwareAccelerated="true"
+        android:enableOnBackInvokedCallback="true">
+        <!-- Google AdMob App ID -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-9259522959057429~4046276855"/>
         <activity
             android:name=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="Chef&amp;Cost"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -23,6 +47,67 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- Intent filters for opening and importing .chefy files (matching file extension without mimeType) -->
+            <intent-filter
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:label="Chef&amp;Cost Recipe">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathSuffix=".chefy" />
+                <data android:pathPattern=".*\.chefy" />
+                <data android:pathPattern=".*\..*\.chefy" />
+                <data android:pathPattern=".*\..*\..*\.chefy" />
+                <data android:pathPattern=".*\..*\..*\..*\.chefy" />
+            </intent-filter>
+
+            <!-- Intent filters for opening and importing .chefy files with common generic MIME types -->
+            <intent-filter
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:label="Chef&amp;Cost Recipe">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/json" />
+                <data android:pathSuffix=".chefy" />
+                <data android:pathPattern=".*\.chefy" />
+                <data android:pathPattern=".*\..*\.chefy" />
+                <data android:pathPattern=".*\..*\..*\.chefy" />
+                <data android:pathPattern=".*\..*\..*\..*\.chefy" />
+            </intent-filter>
+
+            <!-- Dedicated intent filter for custom MIME types (without path restrictions so apps using content:// URIs open Chef&Cost directly) -->
+            <intent-filter
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:label="Chef&amp;Cost Recipe">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/vnd.chefandcost.recipe" />
+                <data android:mimeType="application/x-chefy" />
+            </intent-filter>
+
+            <!-- Intent filter for sharing recipe files into Chef&Cost -->
+            <intent-filter
+                android:icon="@mipmap/ic_launcher"
+                android:roundIcon="@mipmap/ic_launcher_round"
+                android:label="Chef&amp;Cost Recipe">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/vnd.chefandcost.recipe" />
+                <data android:mimeType="application/x-chefy" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
