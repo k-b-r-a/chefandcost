@@ -22,13 +22,18 @@ enum InlineAdCardStyle {
 /// if on an unsupported platform (Web/Desktop), or if the ad fails to load.
 class InlineAdCard extends ConsumerStatefulWidget {
   final InlineAdCardStyle style;
+  final NativeAdPlacement placement;
   final EdgeInsetsGeometry? margin;
 
   const InlineAdCard({
     super.key,
     this.style = InlineAdCardStyle.recipe,
+    NativeAdPlacement? placement,
     this.margin,
-  });
+  }) : placement = placement ??
+            (style == InlineAdCardStyle.recipe
+                ? NativeAdPlacement.recipes
+                : NativeAdPlacement.ingredients);
 
   @override
   ConsumerState<InlineAdCard> createState() => _InlineAdCardState();
@@ -224,6 +229,7 @@ class _InlineAdCardState extends ConsumerState<InlineAdCard>
 
     _isLoading = true;
     final nextAd = AdService.createNativeAd(
+      placement: widget.placement,
       nativeTemplateStyle: style,
       onAdLoaded: (loaded) {
         if (!mounted) {
@@ -289,7 +295,10 @@ class _InlineAdCardState extends ConsumerState<InlineAdCard>
     final adHeight = (effectiveWidth / 4.0).clamp(96.0, 120.0).round();
 
     // 1. Try claiming a style-matched standby preloaded NativeAd from AdService
-    final pooled = AdService.takePreloadedNativeAd(styleKey: styleKey);
+    final pooled = AdService.takePreloadedNativeAd(
+      placement: widget.placement,
+      styleKey: styleKey,
+    );
     if (pooled != null) {
       _registerInPool();
       unawaited(
@@ -329,6 +338,7 @@ class _InlineAdCardState extends ConsumerState<InlineAdCard>
     _isLoading = true;
 
     final createdAd = AdService.createNativeAd(
+      placement: widget.placement,
       nativeTemplateStyle: style,
       onAdLoaded: (loaded) {
         if (mounted) {

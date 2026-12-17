@@ -199,5 +199,50 @@ void main() {
       );
       expect(AdService.isAppMuted, isTrue);
     });
+
+    test('Core region placements resolve to distinct production IDs and safe debug test IDs', () {
+      AdService.debugIsSupportedPlatform = true;
+      AdService.debugForceUseTestAds = false;
+
+      if (Platform.isAndroid) {
+        expect(
+          AdService.bannerAdUnitIdFor(BannerAdPlacement.tools),
+          equals(AdService.prodAndroidBannerToolsId),
+        );
+        expect(
+          AdService.bannerAdUnitIdFor(BannerAdPlacement.ingredients),
+          equals(AdService.prodAndroidBannerIngredientsId),
+        );
+        expect(
+          AdService.nativeAdUnitIdFor(NativeAdPlacement.recipes),
+          equals(AdService.prodAndroidNativeRecipesId),
+        );
+        expect(
+          AdService.nativeAdUnitIdFor(NativeAdPlacement.ingredients),
+          equals(AdService.prodAndroidNativeIngredientsId),
+        );
+
+        // Debug/test mode forces Google universal test IDs
+        AdService.debugForceUseTestAds = true;
+        expect(
+          AdService.bannerAdUnitIdFor(BannerAdPlacement.tools),
+          equals(AdService.testAndroidBannerId),
+        );
+        expect(
+          AdService.bannerAdUnitIdFor(BannerAdPlacement.ingredients),
+          equals(AdService.testAndroidBannerId),
+        );
+        expect(
+          AdService.nativeAdUnitIdFor(NativeAdPlacement.recipes),
+          equals(AdService.testAndroidNativeAdId),
+        );
+        expect(
+          AdService.nativeAdUnitIdFor(NativeAdPlacement.ingredients),
+          equals(AdService.testAndroidNativeAdId),
+        );
+      }
+
+      AdService.debugForceUseTestAds = null;
+    });
   });
 }
