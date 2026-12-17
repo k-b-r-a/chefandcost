@@ -1,13 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-
-final _appVersionProvider = FutureProvider<String>((ref) async {
-  final info = await PackageInfo.fromPlatform();
-  return info.buildNumber.isNotEmpty
-      ? '${info.version}+${info.buildNumber}'
-      : info.version;
-});
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
@@ -30,6 +23,13 @@ import '../services/app_tutorial_service.dart';
 import '../services/url_launcher_service.dart';
 import '../widgets/gooey_toast.dart';
 import '../theme/app_theme.dart';
+
+final _appVersionProvider = FutureProvider<String>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return info.buildNumber.isNotEmpty
+      ? '${info.version}+${info.buildNumber}'
+      : info.version;
+});
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
