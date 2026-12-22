@@ -135,6 +135,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unit_ounces => 'Onzas';
 
   @override
+  String get unit_pounds => 'Libras';
+
+  @override
+  String get unit_pints => 'Pintas';
+
+  @override
+  String get unit_quarts => 'Cuartos';
+
+  @override
+  String get unit_gallons => 'Galones';
+
+  @override
   String get step_instruction => 'Instrucción';
 
   @override
@@ -632,10 +644,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_format_mass_kg => 'Kilogramos (kg)';
 
   @override
+  String get settings_format_mass_oz => 'Onzas (oz)';
+
+  @override
+  String get settings_format_mass_lb => 'Libras (lb)';
+
+  @override
   String get settings_format_volume_ml => 'Mililitros (ml)';
 
   @override
   String get settings_format_volume_l => 'Litros (l)';
+
+  @override
+  String get settings_format_volume_fl_oz => 'Onzas líquidas (fl oz)';
+
+  @override
+  String get settings_format_volume_cup => 'Tazas (cup)';
+
+  @override
+  String get settings_format_volume_pt => 'Pintas (pt)';
+
+  @override
+  String get settings_format_volume_qt => 'Cuartos (qt)';
+
+  @override
+  String get settings_format_volume_gal => 'Galones (gal)';
 
   @override
   String get settings_format_currency => 'Símbolo de Moneda';

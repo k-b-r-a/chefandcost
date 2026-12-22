@@ -1578,33 +1578,28 @@ class SettingsLocaleScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(
-                        value: 'g',
-                        label: Text(l10n.settings_format_mass_g),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final option in [
+                      ('g', l10n.settings_format_mass_g),
+                      ('kg', l10n.settings_format_mass_kg),
+                      ('oz', l10n.settings_format_mass_oz),
+                      ('lb', l10n.settings_format_mass_lb),
+                    ])
+                      ChoiceChip(
+                        label: Text(option.$2),
+                        selected: settings.defaultMassUnit == option.$1,
+                        onSelected: (selected) {
+                          if (!selected) return;
+                          if (settings.hapticFeedbackEnabled) {
+                            HapticFeedback.selectionClick();
+                          }
+                          settingsNotifier.setDefaultMassUnit(option.$1);
+                        },
                       ),
-                      ButtonSegment(
-                        value: 'kg',
-                        label: Text(l10n.settings_format_mass_kg),
-                      ),
-                    ],
-                    selected: {settings.defaultMassUnit},
-                    onSelectionChanged: (selection) {
-                      if (settings.hapticFeedbackEnabled) {
-                        HapticFeedback.selectionClick();
-                      }
-                      settingsNotifier.setDefaultMassUnit(selection.first);
-                    },
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20.0),
@@ -1617,33 +1612,31 @@ class SettingsLocaleScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(
-                        value: 'ml',
-                        label: Text(l10n.settings_format_volume_ml),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final option in [
+                      ('ml', l10n.settings_format_volume_ml),
+                      ('l', l10n.settings_format_volume_l),
+                      ('fl oz', l10n.settings_format_volume_fl_oz),
+                      ('cup', l10n.settings_format_volume_cup),
+                      ('pt', l10n.settings_format_volume_pt),
+                      ('qt', l10n.settings_format_volume_qt),
+                      ('gal', l10n.settings_format_volume_gal),
+                    ])
+                      ChoiceChip(
+                        label: Text(option.$2),
+                        selected: settings.defaultVolumeUnit == option.$1,
+                        onSelected: (selected) {
+                          if (!selected) return;
+                          if (settings.hapticFeedbackEnabled) {
+                            HapticFeedback.selectionClick();
+                          }
+                          settingsNotifier.setDefaultVolumeUnit(option.$1);
+                        },
                       ),
-                      ButtonSegment(
-                        value: 'l',
-                        label: Text(l10n.settings_format_volume_l),
-                      ),
-                    ],
-                    selected: {settings.defaultVolumeUnit},
-                    onSelectionChanged: (selection) {
-                      if (settings.hapticFeedbackEnabled) {
-                        HapticFeedback.selectionClick();
-                      }
-                      settingsNotifier.setDefaultVolumeUnit(selection.first);
-                    },
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20.0),

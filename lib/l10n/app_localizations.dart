@@ -458,6 +458,30 @@ abstract class AppLocalizations {
   /// **'Ounces'**
   String get unit_ounces;
 
+  /// No description provided for @unit_pounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Pounds'**
+  String get unit_pounds;
+
+  /// No description provided for @unit_pints.
+  ///
+  /// In en, this message translates to:
+  /// **'Pints'**
+  String get unit_pints;
+
+  /// No description provided for @unit_quarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarts'**
+  String get unit_quarts;
+
+  /// No description provided for @unit_gallons.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallons'**
+  String get unit_gallons;
+
   /// No description provided for @step_instruction.
   ///
   /// In en, this message translates to:
@@ -1386,6 +1410,18 @@ abstract class AppLocalizations {
   /// **'Kilograms (kg)'**
   String get settings_format_mass_kg;
 
+  /// No description provided for @settings_format_mass_oz.
+  ///
+  /// In en, this message translates to:
+  /// **'Ounces (oz)'**
+  String get settings_format_mass_oz;
+
+  /// No description provided for @settings_format_mass_lb.
+  ///
+  /// In en, this message translates to:
+  /// **'Pounds (lb)'**
+  String get settings_format_mass_lb;
+
   /// No description provided for @settings_format_volume_ml.
   ///
   /// In en, this message translates to:
@@ -1397,6 +1433,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Liters (l)'**
   String get settings_format_volume_l;
+
+  /// No description provided for @settings_format_volume_fl_oz.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluid Ounces (fl oz)'**
+  String get settings_format_volume_fl_oz;
+
+  /// No description provided for @settings_format_volume_cup.
+  ///
+  /// In en, this message translates to:
+  /// **'Cups (cup)'**
+  String get settings_format_volume_cup;
+
+  /// No description provided for @settings_format_volume_pt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pints (pt)'**
+  String get settings_format_volume_pt;
+
+  /// No description provided for @settings_format_volume_qt.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarts (qt)'**
+  String get settings_format_volume_qt;
+
+  /// No description provided for @settings_format_volume_gal.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallons (gal)'**
+  String get settings_format_volume_gal;
 
   /// No description provided for @settings_format_currency.
   ///

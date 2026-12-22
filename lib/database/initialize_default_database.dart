@@ -84,10 +84,15 @@ Future<void> initializeDefaultDatabase(AppDatabase db, [Locale? locale]) async {
   // Real Culinary Equivalences:
   // 1 Tablespoon (tbsp / cucharada) = 15.0 ml = 15.0 g (water)
   // 1 Teaspoon (tsp / cucharadita) = 5.0 ml = 5.0 g (water)
-  // 1 Cup (cup / taza) = 240.0 ml
-  // 1 Ounce (oz weight) = 28.3495 g
+  // 1 Cup (cup / taza) = 236.58824 ml
+  // 1 Ounce (oz weight) = 28.349523125 g
+  // 1 Pound (lb) = 453.59237 g
   // 1 Kilogram (kg) = 1000.0 g
   // 1 Liter (l) = 1000.0 ml
+  // 1 Fluid Ounce (fl oz) = 29.57353 ml
+  // 1 Pint (pt) = 473.17647 ml
+  // 1 Quart (qt) = 946.35295 ml
+  // 1 Gallon (gal) = 3785.41178 ml
 
   final defaultUnits = [
     // --- MASS ---
@@ -112,7 +117,15 @@ Future<void> initializeDefaultDatabase(AppDatabase db, [Locale? locale]) async {
       name: const Value('unit_ounces'),
       symbol: const Value('oz'),
       category: const Value('mass'),
-      factorToBase: const Value(28.3495),
+      factorToBase: const Value(28.349523125),
+      isMutable: const Value(false),
+    ),
+    UnitsCompanion(
+      unitPk: const Value('unit_def_pounds'),
+      name: const Value('unit_pounds'),
+      symbol: const Value('lb'),
+      category: const Value('mass'),
+      factorToBase: const Value(453.59237),
       isMutable: const Value(false),
     ),
 
@@ -146,7 +159,31 @@ Future<void> initializeDefaultDatabase(AppDatabase db, [Locale? locale]) async {
       name: const Value('unit_cups'),
       symbol: const Value('cup'),
       category: const Value('volume'),
-      factorToBase: const Value(240.0), // Standard US Cup
+      factorToBase: const Value(236.58824), // Standard US Cup
+      isMutable: const Value(false),
+    ),
+    UnitsCompanion(
+      unitPk: const Value('unit_def_pints'),
+      name: const Value('unit_pints'),
+      symbol: const Value('pt'),
+      category: const Value('volume'),
+      factorToBase: const Value(473.17647),
+      isMutable: const Value(false),
+    ),
+    UnitsCompanion(
+      unitPk: const Value('unit_def_quarts'),
+      name: const Value('unit_quarts'),
+      symbol: const Value('qt'),
+      category: const Value('volume'),
+      factorToBase: const Value(946.35295),
+      isMutable: const Value(false),
+    ),
+    UnitsCompanion(
+      unitPk: const Value('unit_def_gallons'),
+      name: const Value('unit_gallons'),
+      symbol: const Value('gal'),
+      category: const Value('volume'),
+      factorToBase: const Value(3785.41178),
       isMutable: const Value(false),
     ),
     UnitsCompanion(

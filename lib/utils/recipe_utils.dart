@@ -63,12 +63,7 @@ class RecipeIngredientData {
         if (preferFraction && isTargetOz) {
           return RecipeUtils.formatCocktailOunces(valueInTarget);
         }
-        final isOzConversion =
-            UnitUtils.isVolume(source.category) &&
-            ((source.name == 'unit_fluid_ounces' ||
-                    source.symbol.toLowerCase() == 'oz') ||
-                isTargetOz);
-        final digits = maxDecimalDigits ?? (isOzConversion ? 2 : 4);
+        final digits = maxDecimalDigits ?? RecipeUtils.defaultDecimalDigits;
         return RecipeUtils.formatQuantity(
           valueInTarget,
           maxDecimalDigits: digits,
@@ -457,17 +452,22 @@ class RecipeUtils {
 
   /// Formats an ingredient quantity value cleanly without appending unnecessary trailing zeros.
   /// E.g. 2.0 -> "2", 2.000000001 -> "2", 2.5 -> "2.5", 0.50000000001 -> "0.5", 0.125 -> "0.125".
-  static String formatQuantity(num value, {int maxDecimalDigits = 4}) {
+  static String formatQuantity(num value, {int? maxDecimalDigits}) {
     if (!value.isFinite) value = 0;
+    final digits = maxDecimalDigits ?? defaultDecimalDigits;
     // If within epsilon of integer, display integer without decimals
     final rounded = value.roundToDouble();
     if ((value - rounded).abs() < 1e-9) {
       return rounded.toInt().toString();
     }
-    // Round to maxDecimalDigits to avoid floating-point artifacts
-    final fixed = value.toStringAsFixed(maxDecimalDigits);
+    // Round to digits to avoid floating-point artifacts
+    final fixed = value.toStringAsFixed(digits);
     final parsed = double.tryParse(fixed);
     if (parsed != null && (parsed - parsed.roundToDouble()).abs() < 1e-9) {
+      if (parsed.round() == 0 && value.abs() > 0) {
+        // Prevent non-zero small amounts from disappearing as "0"
+        return cleanTrailingZeros(value.toStringAsFixed(6));
+      }
       return parsed.round().toString();
     }
     return cleanTrailingZeros(fixed);
@@ -712,8 +712,16 @@ class RecipeUtils {
         return l10n.unit_cups;
       case 'unit_ounces':
         return l10n.unit_ounces;
+      case 'unit_pounds':
+        return l10n.unit_pounds;
       case 'unit_fluid_ounces':
         return l10n.unit_fluid_ounces;
+      case 'unit_pints':
+        return l10n.unit_pints;
+      case 'unit_quarts':
+        return l10n.unit_quarts;
+      case 'unit_gallons':
+        return l10n.unit_gallons;
       default:
         return unitKey;
     }
