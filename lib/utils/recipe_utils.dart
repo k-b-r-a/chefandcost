@@ -381,14 +381,14 @@ class RecipeUtils {
   }
 
   /// Converts fluid ounces to milliliters using standard cocktail bar measurements
-  /// (1 oz = 30 ml, 1/2 oz = 15 ml, 1/4 oz = 7.5 ml, 3/4 oz = 22.5 ml, etc.).
+  /// rounded to the nearest whole milliliter (1 oz = 30 ml, 1/2 oz = 15 ml, 1/4 oz = 8 ml, 3/4 oz = 23 ml).
   static double cocktailOzToMl(double oz) {
     if (oz <= 0) return 0.0;
     final quarters = (oz * 4).round();
     if ((oz - quarters / 4.0).abs() < 0.01) {
-      return quarters * 7.5;
+      return (quarters * 7.5).roundToDouble();
     }
-    return oz * 29.5735295625;
+    return (oz * 29.5735295625).roundToDouble();
   }
 
   static final RegExp _trailingZerosRegex = RegExp(r'0+$');
@@ -448,6 +448,28 @@ class RecipeUtils {
       return s.isEmpty ? '0' : s;
     }
     return trimmed;
+  }
+
+  /// Truncates [value] toward zero to [decimals] decimal places without rounding.
+  /// Uses a tiny epsilon (1e-9) to avoid floating-point representation drift.
+  static double truncateToDecimals(num value, int decimals) {
+    if (!value.isFinite) return 0.0;
+    if (decimals <= 0) return value.truncateToDouble();
+    final factor = _pow10(decimals);
+    final scaled = value * factor;
+    final truncated = scaled >= 0
+        ? (scaled + 1e-9).floorToDouble()
+        : (scaled - 1e-9).ceilToDouble();
+    final result = truncated / factor;
+    return result == 0 ? 0.0 : result;
+  }
+
+  static double _pow10(int exponent) {
+    var result = 1.0;
+    for (var i = 0; i < exponent; i++) {
+      result *= 10.0;
+    }
+    return result;
   }
 
   /// Formats an ingredient quantity value cleanly without appending unnecessary trailing zeros.

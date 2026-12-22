@@ -6881,7 +6881,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                                 if (ozVal <= 0) return const SizedBox.shrink();
                                 final mlVal = RecipeUtils.cocktailOzToMl(ozVal);
                                 return Text(
-                                  '(${RecipeUtils.formatQuantity(mlVal, maxDecimalDigits: 1)} ml)',
+                                  '(${RecipeUtils.formatQuantity(mlVal, maxDecimalDigits: 0)} ml)',
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: theme.colorScheme.primary,
                                     fontWeight: FontWeight.w700,
