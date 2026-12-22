@@ -11,10 +11,12 @@ import 'offline_cached_ad_widget.dart';
 /// A lightweight static [BannerAd] widget for fixed top placements
 /// (e.g. Tools, Rule of Three, Unit Converter, Add Ingredient, Kitchen Timers).
 class StaticBannerAd extends ConsumerStatefulWidget {
+  final BannerAdPlacement placement;
   final EdgeInsetsGeometry? margin;
 
   const StaticBannerAd({
     super.key,
+    this.placement = BannerAdPlacement.tools,
     this.margin,
   });
 
@@ -110,6 +112,7 @@ class _StaticBannerAdState extends ConsumerState<StaticBannerAd>
     });
 
     final created = AdService.createBannerAd(
+      placement: widget.placement,
       size: targetSize,
       onAdLoaded: () {
         if (mounted) {

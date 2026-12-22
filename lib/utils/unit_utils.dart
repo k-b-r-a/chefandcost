@@ -36,11 +36,15 @@ class UnitUtils {
   }
 
   /// Finds the target unit matching user's default unit preferences.
+  /// When [amountInSource] is provided and positive, falls back to the base unit
+  /// (`g` for mass, `ml` for volume) if the converted amount in the preferred
+  /// unit would be below `0.1` (e.g. `5 ml` when default is `gal`).
   static Unit? getTargetUnit(
     Unit source,
     List<Unit> units,
     SettingsState settings, {
     bool cocktail = false,
+    double? amountInSource,
   }) {
     if (source.category == null) return source;
     if (cocktail && isVolume(source.category)) {
@@ -59,12 +63,32 @@ class UnitUtils {
         ? settings.defaultVolumeUnit
         : null;
     if (targetSymbol == null) return source;
-    return units
+    final preferred =
+        units
             .where(
               (u) => u.symbol == targetSymbol && u.category == source.category,
             )
             .firstOrNull ??
         source;
+
+    if (amountInSource != null &&
+        amountInSource > 0 &&
+        preferred.factorToBase > 0) {
+      final valueInBase = amountInSource * source.factorToBase;
+      final valueInPreferred = valueInBase / preferred.factorToBase;
+      if (valueInPreferred < 0.1) {
+        final baseSymbol = isMass(source.category) ? 'g' : 'ml';
+        return units
+                .where(
+                  (u) =>
+                      u.symbol == baseSymbol && u.category == source.category,
+                )
+                .firstOrNull ??
+            source;
+      }
+    }
+
+    return preferred;
   }
 
   /// Filters a list of ingredients according to a search query and ingredient category filter.

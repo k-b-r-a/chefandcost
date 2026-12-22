@@ -2,8 +2,26 @@ import 'dart:async';
 import 'dart:io' show InternetAddress, Platform;
 import 'dart:ui' show AppLifecycleState;
 import 'package:flutter/foundation.dart'
-    show ValueNotifier, VoidCallback, debugPrint, kIsWeb, kReleaseMode;
+    show
+        ValueNotifier,
+        VoidCallback,
+        debugPrint,
+        kIsWeb,
+        kReleaseMode,
+        visibleForTesting;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+/// Core ad regions for Banner placements.
+enum BannerAdPlacement {
+  tools,
+  ingredients,
+}
+
+/// Core ad regions for Native inline placements.
+enum NativeAdPlacement {
+  recipes,
+  ingredients,
+}
 
 class AdService {
   AdService._();
@@ -23,6 +41,7 @@ class AdService {
   static final List<_PooledNativeAd> _cachedNativePool = <_PooledNativeAd>[];
   static NativeTemplateStyle? _lastNativeStyle;
   static String? _lastNativeStyleKey;
+  static NativeAdPlacement _lastNativePlacement = NativeAdPlacement.recipes;
   static bool _isPreloadingNativeAds = false;
 
   static bool _isInitialized = false;
@@ -86,9 +105,25 @@ class AdService {
 
   /// Saved Production AdMob IDs (Chef&Cost Android)
   static const String prodAndroidAppId = 'ca-app-pub-9259522959057429~4046276855';
-  static const String prodAndroidBannerId = 'ca-app-pub-9259522959057429/9669963616';
+  static const String prodAndroidBannerToolsId = String.fromEnvironment(
+    'ADMOB_ANDROID_BANNER_TOOLS',
+    defaultValue: 'ca-app-pub-9259522959057429/9669963616',
+  );
+  static const String prodAndroidBannerIngredientsId = String.fromEnvironment(
+    'ADMOB_ANDROID_BANNER_INGREDIENTS',
+    defaultValue: 'ca-app-pub-9259522959057429/1014480877',
+  );
+  static const String prodAndroidBannerId = prodAndroidBannerToolsId;
   static const String prodAndroidRewardedId = 'ca-app-pub-9259522959057429/1312302302';
-  static const String prodAndroidNativeAdId = 'ca-app-pub-9259522959057429/8093333077';
+  static const String prodAndroidNativeRecipesId = String.fromEnvironment(
+    'ADMOB_ANDROID_NATIVE_RECIPES',
+    defaultValue: 'ca-app-pub-9259522959057429/8093333077',
+  );
+  static const String prodAndroidNativeIngredientsId = String.fromEnvironment(
+    'ADMOB_ANDROID_NATIVE_INGREDIENTS',
+    defaultValue: 'ca-app-pub-9259522959057429/1584317353',
+  );
+  static const String prodAndroidNativeAdId = prodAndroidNativeRecipesId;
 
   /// Official Google Universal Test IDs (100% instant fill, safe for testing)
   static const String testAndroidAppId = 'ca-app-pub-3940256099942544~3347511713';
@@ -100,36 +135,63 @@ class AdService {
   static const String testIosNativeAdId = 'ca-app-pub-3940256099942544/3986624511';
 
   /// Set to true to use Google's universal test ad units (instant test ads).
-  /// Set to false to use the production AdMob ad unit IDs.
+  /// Set to false to use the production AdMob ad unit IDs in release builds.
   static bool useUniversalTestAds = false;
 
-  /// Returns the banner ad unit ID based on platform and test toggle
-  static String get bannerAdUnitId {
+  /// Optional test override to force production ID resolution in unit tests.
+  @visibleForTesting
+  static bool? debugForceUseTestAds;
+
+  static bool get _shouldUseTestAds =>
+      debugForceUseTestAds ?? (!kReleaseMode || useUniversalTestAds);
+
+  /// Returns the banner ad unit ID for a specific [BannerAdPlacement].
+  static String bannerAdUnitIdFor(BannerAdPlacement placement) {
     if (!isSupportedPlatform) return '';
     if (!kIsWeb && Platform.isAndroid) {
-      return useUniversalTestAds ? testAndroidBannerId : prodAndroidBannerId;
+      if (_shouldUseTestAds) return testAndroidBannerId;
+      switch (placement) {
+        case BannerAdPlacement.tools:
+          return prodAndroidBannerToolsId;
+        case BannerAdPlacement.ingredients:
+          return prodAndroidBannerIngredientsId;
+      }
     } else if (!kIsWeb && Platform.isIOS) {
       return testIosBannerId;
     }
     return '';
   }
 
-  /// Returns the native ad unit ID based on platform and test toggle
-  static String get nativeAdUnitId {
+  /// Returns the banner ad unit ID based on platform and test toggle.
+  static String get bannerAdUnitId =>
+      bannerAdUnitIdFor(BannerAdPlacement.tools);
+
+  /// Returns the native ad unit ID for a specific [NativeAdPlacement].
+  static String nativeAdUnitIdFor(NativeAdPlacement placement) {
     if (!isSupportedPlatform) return '';
     if (!kIsWeb && Platform.isAndroid) {
-      return useUniversalTestAds ? testAndroidNativeAdId : prodAndroidNativeAdId;
+      if (_shouldUseTestAds) return testAndroidNativeAdId;
+      switch (placement) {
+        case NativeAdPlacement.recipes:
+          return prodAndroidNativeRecipesId;
+        case NativeAdPlacement.ingredients:
+          return prodAndroidNativeIngredientsId;
+      }
     } else if (!kIsWeb && Platform.isIOS) {
       return testIosNativeAdId;
     }
     return '';
   }
 
+  /// Returns the native ad unit ID based on platform and test toggle.
+  static String get nativeAdUnitId =>
+      nativeAdUnitIdFor(NativeAdPlacement.recipes);
+
   /// Returns the rewarded video ad unit ID based on platform and test toggle
   static String get rewardedAdUnitId {
     if (!isSupportedPlatform) return '';
     if (!kIsWeb && Platform.isAndroid) {
-      return useUniversalTestAds ? testAndroidRewardedId : prodAndroidRewardedId;
+      return _shouldUseTestAds ? testAndroidRewardedId : prodAndroidRewardedId;
     } else if (!kIsWeb && Platform.isIOS) {
       return testIosRewardedId;
     }
@@ -272,9 +334,13 @@ class AdService {
 
   /// Preloads standby [NativeAd] instances into [_cachedNativePool] while online.
   static Future<void> preloadNativeAds({
+    NativeAdPlacement? placement,
     NativeTemplateStyle? style,
     String? styleKey,
   }) async {
+    if (placement != null) {
+      _lastNativePlacement = placement;
+    }
     if (style != null && styleKey != null) {
       if (_lastNativeStyleKey != null && _lastNativeStyleKey != styleKey) {
         clearPreloadedNativeAds();
@@ -282,6 +348,7 @@ class AdService {
       _lastNativeStyle = style;
       _lastNativeStyleKey = styleKey;
     }
+    final activePlacement = placement ?? _lastNativePlacement;
     final activeStyle = style ?? _lastNativeStyle;
     final activeKey = styleKey ?? _lastNativeStyleKey;
     if (activeStyle == null || activeKey == null) return;
@@ -290,7 +357,7 @@ class AdService {
     if (isUserAdFreeCallback?.call() ?? false) return;
     if (_cachedNativePool.length >= kMaxPreloadedNativeAds) return;
 
-    final unitId = nativeAdUnitId;
+    final unitId = nativeAdUnitIdFor(activePlacement);
     if (unitId.isEmpty) return;
 
     _isPreloadingNativeAds = true;
@@ -299,7 +366,8 @@ class AdService {
           !isOffline &&
           appLifecycleState == AppLifecycleState.resumed &&
           !(isUserAdFreeCallback?.call() ?? false) &&
-          _lastNativeStyleKey == activeKey) {
+          _lastNativeStyleKey == activeKey &&
+          _lastNativePlacement == activePlacement) {
         final completer = Completer<void>();
         late final NativeAd nativeAd;
         nativeAd = NativeAd(
@@ -315,10 +383,12 @@ class AdService {
               _isOffline = false;
               isOfflineNotifier.value = false;
               if (_cachedNativePool.length < kMaxPreloadedNativeAds &&
-                  _lastNativeStyleKey == activeKey) {
+                  _lastNativeStyleKey == activeKey &&
+                  _lastNativePlacement == activePlacement) {
                 _cachedNativePool.add(
                   _PooledNativeAd(
                     ad: nativeAd,
+                    placement: activePlacement,
                     styleKey: activeKey,
                     loadedAt: DateTime.now(),
                   ),
@@ -349,8 +419,11 @@ class AdService {
   }
 
   /// Claims a preloaded standby [NativeAd] from [_cachedNativePool] if available
-  /// and matching [styleKey].
-  static NativeAd? takePreloadedNativeAd({required String styleKey}) {
+  /// and matching [placement] and [styleKey].
+  static NativeAd? takePreloadedNativeAd({
+    NativeAdPlacement placement = NativeAdPlacement.recipes,
+    required String styleKey,
+  }) {
     if (_cachedNativePool.isEmpty) return null;
     final now = DateTime.now();
     for (int i = _cachedNativePool.length - 1; i >= 0; i--) {
@@ -360,10 +433,11 @@ class AdService {
       }
     }
     for (int i = 0; i < _cachedNativePool.length; i++) {
-      if (_cachedNativePool[i].styleKey == styleKey) {
+      if (_cachedNativePool[i].placement == placement &&
+          _cachedNativePool[i].styleKey == styleKey) {
         final ad = _cachedNativePool.removeAt(i).ad;
         if (!isOffline) {
-          unawaited(preloadNativeAds());
+          unawaited(preloadNativeAds(placement: placement));
         }
         return ad;
       }
@@ -605,6 +679,7 @@ class AdService {
 
   /// Creates a BannerAd instance when on a supported platform.
   static BannerAd? createBannerAd({
+    BannerAdPlacement placement = BannerAdPlacement.tools,
     required void Function() onAdLoaded,
     required void Function(LoadAdError error) onAdFailedToLoad,
     AdSize size = AdSize.banner,
@@ -612,7 +687,7 @@ class AdService {
     unawaited(muteInlineAds());
     if (!_canInvokeNativeAdMob) return null;
     return BannerAd(
-      adUnitId: bannerAdUnitId,
+      adUnitId: bannerAdUnitIdFor(placement),
       size: size,
       request: const AdRequest(),
       listener: BannerAdListener(
@@ -627,6 +702,7 @@ class AdService {
 
   /// Creates a NativeAd instance with NativeTemplateStyle when on a supported platform.
   static NativeAd? createNativeAd({
+    NativeAdPlacement placement = NativeAdPlacement.recipes,
     required NativeTemplateStyle nativeTemplateStyle,
     required void Function(NativeAd ad) onAdLoaded,
     required void Function(LoadAdError error) onAdFailedToLoad,
@@ -635,7 +711,7 @@ class AdService {
     unawaited(muteInlineAds());
     if (!_canInvokeNativeAdMob) return null;
     return NativeAd(
-      adUnitId: nativeAdUnitId,
+      adUnitId: nativeAdUnitIdFor(placement),
       request: const AdRequest(),
       nativeTemplateStyle: nativeTemplateStyle,
       nativeAdOptions: NativeAdOptions(
@@ -657,11 +733,13 @@ class AdService {
 
 class _PooledNativeAd {
   final NativeAd ad;
+  final NativeAdPlacement placement;
   final String styleKey;
   final DateTime loadedAt;
 
   const _PooledNativeAd({
     required this.ad,
+    required this.placement,
     required this.styleKey,
     required this.loadedAt,
   });

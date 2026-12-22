@@ -430,6 +430,7 @@ class _AddIngredientScreenState extends ConsumerState<AddIngredientScreen> {
                     if (showAds) ...[
                       const StaticBannerAd(
                         key: ValueKey('ad_ingredient_edit_top_static'),
+                        placement: BannerAdPlacement.ingredients,
                         margin: EdgeInsets.zero,
                       ),
                       const SizedBox(height: 16),

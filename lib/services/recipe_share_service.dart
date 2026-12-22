@@ -12,6 +12,7 @@ import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart' as drift;
 
 import '../database/database.dart';
+import '../database/recipe_category.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/recipe_utils.dart';
 import 'file_share_helper.dart';
@@ -139,6 +140,34 @@ class RecipeShareService {
     return Uint8List.fromList(utf8.encode(jsonStr));
   }
 
+  static String _formatExportQuantity(num value) {
+    final truncated = RecipeUtils.truncateToDecimals(value, 2);
+    return RecipeUtils.formatQuantity(truncated, maxDecimalDigits: 2);
+  }
+
+  static String _formatExportNumber(
+    num value, {
+    int decimalDigits = 2,
+    bool trimTrailingZeros = false,
+  }) {
+    final truncated = RecipeUtils.truncateToDecimals(value, decimalDigits);
+    return RecipeUtils.formatNumber(
+      truncated,
+      decimalDigits: decimalDigits,
+      trimTrailingZeros: trimTrailingZeros,
+    );
+  }
+
+  static String _exportUnitSymbol(String? symbol, String? recipeCategory) {
+    final s = symbol ?? '';
+    if (s.toLowerCase() == 'fl oz') {
+      final isCocktail =
+          RecipeCategory.fromString(recipeCategory) == RecipeCategory.cocteleria;
+      return isCocktail ? s : 'oz';
+    }
+    return s;
+  }
+
   /// Exports recipe to CSV with UTF-8 BOM for Microsoft Excel compatibility
   static Uint8List exportAsCsv({
     required RecipeDetail detail,
@@ -160,24 +189,24 @@ class RecipeShareService {
     }
     rows.add([
       l10n.recipe_yield,
-      '${RecipeUtils.formatQuantity(detail.recipe.defaultYield)} ${detail.recipe.yieldName}',
+      '${_formatExportQuantity(detail.recipe.defaultYield)} ${detail.recipe.yieldName}',
     ]);
     if (includeCosts) {
       rows.add([
         l10n.target_profit_margin,
-        '${RecipeUtils.formatNumber(detail.recipe.targetProfitMargin * 100, decimalDigits: 1)}%',
+        '${_formatExportNumber(detail.recipe.targetProfitMargin * 100, decimalDigits: 2, trimTrailingZeros: true)}%',
       ]);
       rows.add([
         l10n.target_price_portion,
-        '$currency ${RecipeUtils.formatNumber(detail.recipe.targetPricePerPortion, decimalDigits: 2)}',
+        '$currency ${_formatExportNumber(detail.recipe.targetPricePerPortion, decimalDigits: 2)}',
       ]);
       rows.add([
         l10n.cost_per_portion,
-        '$currency ${RecipeUtils.formatNumber(financials.costPerPortion, decimalDigits: 2)}',
+        '$currency ${_formatExportNumber(financials.costPerPortion, decimalDigits: 2)}',
       ]);
       rows.add([
         l10n.total_cost,
-        '$currency ${RecipeUtils.formatNumber(financials.totalCost, decimalDigits: 2)}',
+        '$currency ${_formatExportNumber(financials.totalCost, decimalDigits: 2)}',
       ]);
     }
 
@@ -201,17 +230,17 @@ class RecipeShareService {
 
       for (final item in detail.ingredients.where((i) => !i.ingredient.isDeleted)) {
         final unit = unitMap[item.ingredient.unitFk];
-        final unitSymbol = unit?.symbol ?? '';
+        final unitSymbol = _exportUnitSymbol(unit?.symbol, detail.recipe.category);
         final unitCost =
             item.ingredient.cost / (item.ingredient.quantityForCost > 0 ? item.ingredient.quantityForCost : 1.0);
         final subtotal = unitCost * item.entry.amountNeeded;
 
         rows.add([
           item.ingredient.name,
-          RecipeUtils.formatQuantity(item.entry.amountNeeded),
+          _formatExportQuantity(item.entry.amountNeeded),
           unitSymbol,
-          '$currency ${RecipeUtils.formatNumber(unitCost, decimalDigits: 2)}',
-          '$currency ${RecipeUtils.formatNumber(subtotal, decimalDigits: 2)}',
+          '$currency ${_formatExportNumber(unitCost, decimalDigits: 2)}',
+          '$currency ${_formatExportNumber(subtotal, decimalDigits: 2)}',
         ]);
       }
 
@@ -220,7 +249,7 @@ class RecipeShareService {
         '',
         '',
         '',
-        '$currency ${RecipeUtils.formatNumber(financials.totalCost, decimalDigits: 2)}',
+        '$currency ${_formatExportNumber(financials.totalCost, decimalDigits: 2)}',
       ]);
     } else {
       rows.add([
@@ -231,11 +260,11 @@ class RecipeShareService {
 
       for (final item in detail.ingredients.where((i) => !i.ingredient.isDeleted)) {
         final unit = unitMap[item.ingredient.unitFk];
-        final unitSymbol = unit?.symbol ?? '';
+        final unitSymbol = _exportUnitSymbol(unit?.symbol, detail.recipe.category);
 
         rows.add([
           item.ingredient.name,
-          RecipeUtils.formatQuantity(item.entry.amountNeeded),
+          _formatExportQuantity(item.entry.amountNeeded),
           unitSymbol,
         ]);
       }
@@ -393,27 +422,27 @@ class RecipeShareService {
                         _buildPdfStatItem(
                           title: l10n.recipe_yield,
                           value:
-                              '${RecipeUtils.formatQuantity(detail.recipe.defaultYield)} ${detail.recipe.yieldName}',
+                              '${_formatExportQuantity(detail.recipe.defaultYield)} ${detail.recipe.yieldName}',
                         ),
                         _buildPdfStatItem(
                           title: l10n.cost_per_portion,
                           value:
-                              '$currency ${RecipeUtils.formatNumber(financials.costPerPortion, decimalDigits: 2)}',
+                              '$currency ${_formatExportNumber(financials.costPerPortion, decimalDigits: 2)}',
                         ),
                         _buildPdfStatItem(
                           title: l10n.target_price_portion,
                           value:
-                              '$currency ${RecipeUtils.formatNumber(detail.recipe.targetPricePerPortion, decimalDigits: 2)}',
+                              '$currency ${_formatExportNumber(detail.recipe.targetPricePerPortion, decimalDigits: 2)}',
                         ),
                         _buildPdfStatItem(
                           title: l10n.target_profit_margin,
                           value:
-                              '${RecipeUtils.formatNumber(detail.recipe.targetProfitMargin * 100, decimalDigits: 0)}%',
+                              '${_formatExportNumber(detail.recipe.targetProfitMargin * 100, decimalDigits: 2, trimTrailingZeros: true)}%',
                         ),
                         _buildPdfStatItem(
                           title: l10n.total_cost,
                           value:
-                              '$currency ${RecipeUtils.formatNumber(financials.totalCost, decimalDigits: 2)}',
+                              '$currency ${_formatExportNumber(financials.totalCost, decimalDigits: 2)}',
                           isHighlight: true,
                         ),
                       ]
@@ -421,7 +450,7 @@ class RecipeShareService {
                         _buildPdfStatItem(
                           title: l10n.recipe_yield,
                           value:
-                              '${RecipeUtils.formatQuantity(detail.recipe.defaultYield)} ${detail.recipe.yieldName}',
+                              '${_formatExportQuantity(detail.recipe.defaultYield)} ${detail.recipe.yieldName}',
                           isHighlight: true,
                         ),
                         _buildPdfStatItem(
@@ -496,7 +525,7 @@ class RecipeShareService {
                           .where((item) => !item.ingredient.isDeleted)
                           .map((item) {
                         final unit = unitMap[item.ingredient.unitFk];
-                        final unitSymbol = unit?.symbol ?? '';
+                        final unitSymbol = _exportUnitSymbol(unit?.symbol, detail.recipe.category);
                         final unitCost = item.ingredient.cost /
                             (item.ingredient.quantityForCost > 0
                                 ? item.ingredient.quantityForCost
@@ -505,10 +534,10 @@ class RecipeShareService {
 
                         return [
                           item.ingredient.name,
-                          RecipeUtils.formatQuantity(item.entry.amountNeeded),
+                          _formatExportQuantity(item.entry.amountNeeded),
                           unitSymbol,
-                          '$currency ${RecipeUtils.formatNumber(unitCost, decimalDigits: 2)}',
-                          '$currency ${RecipeUtils.formatNumber(subtotal, decimalDigits: 2)}',
+                          '$currency ${_formatExportNumber(unitCost, decimalDigits: 2)}',
+                          '$currency ${_formatExportNumber(subtotal, decimalDigits: 2)}',
                         ];
                       }),
                       // Total row
@@ -517,7 +546,7 @@ class RecipeShareService {
                         '',
                         '',
                         '',
-                        '$currency ${RecipeUtils.formatNumber(financials.totalCost, decimalDigits: 2)}',
+                        '$currency ${_formatExportNumber(financials.totalCost, decimalDigits: 2)}',
                       ],
                     ]
                   : [
@@ -525,11 +554,11 @@ class RecipeShareService {
                           .where((item) => !item.ingredient.isDeleted)
                           .map((item) {
                         final unit = unitMap[item.ingredient.unitFk];
-                        final unitSymbol = unit?.symbol ?? '';
+                        final unitSymbol = _exportUnitSymbol(unit?.symbol, detail.recipe.category);
 
                         return [
                           item.ingredient.name,
-                          RecipeUtils.formatQuantity(item.entry.amountNeeded),
+                          _formatExportQuantity(item.entry.amountNeeded),
                           unitSymbol,
                         ];
                       }),

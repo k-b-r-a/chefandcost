@@ -184,5 +184,229 @@ void main() {
       expect(target, isNotNull);
       expect(target!.symbol, 'kg');
     });
+
+    test('getTargetUnit resolves US Customary mass and volume defaults', () {
+      const unitG = Unit(
+        unitPk: 'u_g',
+        name: 'unit_grams',
+        symbol: 'g',
+        category: 'mass',
+        factorToBase: 1.0,
+        isMutable: false,
+      );
+      const unitOz = Unit(
+        unitPk: 'u_oz',
+        name: 'unit_ounces',
+        symbol: 'oz',
+        category: 'mass',
+        factorToBase: 28.349523125,
+        isMutable: false,
+      );
+      const unitLb = Unit(
+        unitPk: 'u_lb',
+        name: 'unit_pounds',
+        symbol: 'lb',
+        category: 'mass',
+        factorToBase: 453.59237,
+        isMutable: false,
+      );
+      const unitMl = Unit(
+        unitPk: 'u_ml',
+        name: 'unit_milliliters',
+        symbol: 'ml',
+        category: 'volume',
+        factorToBase: 1.0,
+        isMutable: false,
+      );
+      const unitFlOz = Unit(
+        unitPk: 'u_fl_oz',
+        name: 'unit_fluid_ounces',
+        symbol: 'fl oz',
+        category: 'volume',
+        factorToBase: 29.57353,
+        isMutable: false,
+      );
+      const unitCup = Unit(
+        unitPk: 'u_cup',
+        name: 'unit_cups',
+        symbol: 'cup',
+        category: 'volume',
+        factorToBase: 236.58824,
+        isMutable: false,
+      );
+      const unitPt = Unit(
+        unitPk: 'u_pt',
+        name: 'unit_pints',
+        symbol: 'pt',
+        category: 'volume',
+        factorToBase: 473.17647,
+        isMutable: false,
+      );
+      const unitQt = Unit(
+        unitPk: 'u_qt',
+        name: 'unit_quarts',
+        symbol: 'qt',
+        category: 'volume',
+        factorToBase: 946.35295,
+        isMutable: false,
+      );
+      const unitGal = Unit(
+        unitPk: 'u_gal',
+        name: 'unit_gallons',
+        symbol: 'gal',
+        category: 'volume',
+        factorToBase: 3785.41178,
+        isMutable: false,
+      );
+
+      final units = [
+        unitG,
+        unitOz,
+        unitLb,
+        unitMl,
+        unitFlOz,
+        unitCup,
+        unitPt,
+        unitQt,
+        unitGal,
+      ];
+
+      for (final symbol in ['oz', 'lb']) {
+        final settings = SettingsState.initial().copyWith(
+          defaultMassUnit: symbol,
+        );
+        expect(UnitUtils.getTargetUnit(unitG, units, settings)?.symbol, symbol);
+      }
+
+      for (final symbol in ['fl oz', 'cup', 'pt', 'qt', 'gal']) {
+        final settings = SettingsState.initial().copyWith(
+          defaultVolumeUnit: symbol,
+        );
+        expect(
+          UnitUtils.getTargetUnit(unitMl, units, settings)?.symbol,
+          symbol,
+        );
+      }
+    });
+
+    test('formatQuantity and RecipeIngredientData respect defaultDecimalDigits', () {
+      final previous = RecipeUtils.defaultDecimalDigits;
+      addTearDown(() => RecipeUtils.defaultDecimalDigits = previous);
+
+      RecipeUtils.defaultDecimalDigits = 1;
+      expect(RecipeUtils.formatQuantity(1.2345), '1.2');
+
+      RecipeUtils.defaultDecimalDigits = 3;
+      expect(RecipeUtils.formatQuantity(1.2346), '1.235');
+
+      RecipeUtils.defaultDecimalDigits = 4;
+      expect(RecipeUtils.formatQuantity(1.23456), '1.2346');
+
+      const unitMl = Unit(
+        unitPk: 'u_ml',
+        name: 'unit_milliliters',
+        symbol: 'ml',
+        category: 'volume',
+        factorToBase: 1.0,
+        isMutable: false,
+      );
+      const unitFlOz = Unit(
+        unitPk: 'u_fl_oz',
+        name: 'unit_fluid_ounces',
+        symbol: 'fl oz',
+        category: 'volume',
+        factorToBase: 29.5735295625,
+        isMutable: false,
+      );
+      final ing = Ingredient(
+        ingredientPk: 'ing_1',
+        name: 'Water',
+        cost: 1.0,
+        quantityForCost: 100.0,
+        unitFk: 'u_ml',
+        dateCreated: DateTime(2026),
+        isDeleted: false,
+      );
+
+      RecipeUtils.defaultDecimalDigits = 3;
+      final data = RecipeIngredientData(
+        ingredient: ing,
+        initialAmount: '50',
+        sourceUnit: unitMl,
+        targetUnit: unitFlOz,
+      );
+      // 50 / 29.5735295625 = 1.690701... -> 1.691 with 3 decimal digits
+      expect(data.amountController.text, '1.691');
+      data.amountController.dispose();
+    });
+
+    test('getTargetUnit falls back to ml/g below threshold and avoids zero-rounding', () {
+      const unitG = Unit(
+        unitPk: 'u_g',
+        name: 'unit_grams',
+        symbol: 'g',
+        category: 'mass',
+        factorToBase: 1.0,
+        isMutable: false,
+      );
+      const unitKg = Unit(
+        unitPk: 'u_kg',
+        name: 'unit_kilograms',
+        symbol: 'kg',
+        category: 'mass',
+        factorToBase: 1000.0,
+        isMutable: false,
+      );
+      const unitMl = Unit(
+        unitPk: 'u_ml',
+        name: 'unit_milliliters',
+        symbol: 'ml',
+        category: 'volume',
+        factorToBase: 1.0,
+        isMutable: false,
+      );
+      const unitGal = Unit(
+        unitPk: 'u_gal',
+        name: 'unit_gallons',
+        symbol: 'gal',
+        category: 'volume',
+        factorToBase: 3785.41178,
+        isMutable: false,
+      );
+
+      final units = [unitG, unitKg, unitMl, unitGal];
+      final settings = SettingsState.initial().copyWith(
+        defaultMassUnit: 'kg',
+        defaultVolumeUnit: 'gal',
+      );
+
+      // 5 ml in gal = 0.00132 < 0.1 -> falls back to ml
+      expect(
+        UnitUtils.getTargetUnit(unitMl, units, settings, amountInSource: 5.0)
+            ?.symbol,
+        'ml',
+      );
+      // 4000 ml in gal = 1.0567 >= 0.1 -> uses gal
+      expect(
+        UnitUtils.getTargetUnit(unitMl, units, settings, amountInSource: 4000.0)
+            ?.symbol,
+        'gal',
+      );
+      // 5 g in kg = 0.005 < 0.1 -> falls back to g
+      expect(
+        UnitUtils.getTargetUnit(unitG, units, settings, amountInSource: 5.0)
+            ?.symbol,
+        'g',
+      );
+      // 1500 g in kg = 1.5 >= 0.1 -> uses kg
+      expect(
+        UnitUtils.getTargetUnit(unitG, units, settings, amountInSource: 1500.0)
+            ?.symbol,
+        'kg',
+      );
+
+      // Non-zero small amount never formats to "0"
+      expect(RecipeUtils.formatQuantity(0.00132, maxDecimalDigits: 2), '0.00132');
+    });
   });
 }

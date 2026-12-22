@@ -177,8 +177,14 @@ class SettingsNotifier extends Notifier<SettingsState> {
     final fontFamily = _prefs.getString('fontFamily') ?? 'system';
     final showNavBarLabels = _prefs.getBool('showNavBarLabels') ?? true;
     final navBarSize = _prefs.getString('navBarSize') ?? 'normal';
-    final defaultMassUnit = _prefs.getString('defaultMassUnit') ?? 'g';
-    final defaultVolumeUnit = _prefs.getString('defaultVolumeUnit') ?? 'ml';
+    const validMassUnits = {'g', 'kg', 'oz', 'lb'};
+    const validVolumeUnits = {'ml', 'l', 'fl oz', 'cup', 'pt', 'qt', 'gal'};
+    final rawMassUnit = _prefs.getString('defaultMassUnit') ?? 'g';
+    final rawVolumeUnit = _prefs.getString('defaultVolumeUnit') ?? 'ml';
+    final defaultMassUnit =
+        validMassUnits.contains(rawMassUnit) ? rawMassUnit : 'g';
+    final defaultVolumeUnit =
+        validVolumeUnits.contains(rawVolumeUnit) ? rawVolumeUnit : 'ml';
     final currencySymbol = _prefs.getString('currencySymbol') ?? r'$';
 
     return SettingsState(
