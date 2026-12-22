@@ -64,7 +64,10 @@ android {
             keyAlias = keystoreProperties.getProperty("keyAlias")?.trim()
             keyPassword = keystoreProperties.getProperty("keyPassword")?.trim()
             val storeFilePath = keystoreProperties.getProperty("storeFile")?.trim()
-            storeFile = if (!storeFilePath.isNullOrEmpty()) rootProject.file(storeFilePath) else null
+            storeFile = if (!storeFilePath.isNullOrEmpty()) {
+                val rootCandidate = rootProject.file(storeFilePath)
+                if (rootCandidate.exists()) rootCandidate else file(storeFilePath)
+            } else null
             storePassword = keystoreProperties.getProperty("storePassword")?.trim()
             enableV1Signing = false
             enableV2Signing = true
