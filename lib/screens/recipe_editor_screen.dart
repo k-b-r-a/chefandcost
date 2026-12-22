@@ -1939,6 +1939,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                 units,
                 settings,
                 cocktail: _selectedCategory == RecipeCategory.cocteleria,
+                amountInSource: ingWithData.entry.amountNeeded,
               )
             : null;
         final isCocktail = _selectedCategory == RecipeCategory.cocteleria;
@@ -1950,7 +1951,6 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
           ),
           sourceUnit: sourceUnit,
           targetUnit: targetUnit,
-          maxDecimalDigits: (isCocktail && isVolume) ? 2 : null,
           preferFraction: isCocktail && isVolume,
         );
         data.amountController.addListener(_calculateSummary);
@@ -4404,16 +4404,13 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
           units,
           settings,
           cocktail: isCocktail,
+          amountInSource: previous.amount,
         );
-        final shouldRoundMax2 = isVolume && (wasCocktail || isCocktail);
         final replacement = RecipeIngredientData(
           ingredient: previous.ingredient,
-          initialAmount: shouldRoundMax2
-              ? RecipeUtils.formatQuantity(previous.amount, maxDecimalDigits: 2)
-              : previous.amount.toString(),
+          initialAmount: RecipeUtils.formatQuantity(previous.amount),
           sourceUnit: source,
           targetUnit: targetUnit,
-          maxDecimalDigits: shouldRoundMax2 ? 2 : null,
           preferFraction: isCocktail && isVolume,
         );
         previous.amountController.removeListener(_calculateSummary);
@@ -7169,6 +7166,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                   units,
                   settings,
                   cocktail: _selectedCategory == RecipeCategory.cocteleria,
+                  amountInSource: amountInSource,
                 )
               : null;
 
@@ -7179,7 +7177,6 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
             initialAmount: RecipeUtils.formatQuantity(amountInSource),
             sourceUnit: sourceUnit,
             targetUnit: targetUnit,
-            maxDecimalDigits: (isCocktail && isVolume) ? 2 : null,
             preferFraction: isCocktail && isVolume,
           );
           data.amountController.addListener(_calculateSummary);

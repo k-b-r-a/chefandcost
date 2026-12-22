@@ -474,9 +474,13 @@ class _UnitConverterScreenState extends ConsumerState<UnitConverterScreen> {
     if (name.contains('kilogram')) return l10n.unit_kilograms;
     if (name.contains('fluid')) return l10n.unit_fluid_ounces;
     if (name.contains('ounce')) return l10n.unit_ounces;
+    if (name.contains('pound')) return l10n.unit_pounds;
     if (name.contains('milliliter')) return l10n.unit_milliliters;
     if (name.contains('liter')) return l10n.unit_liters;
     if (name.contains('cup')) return l10n.unit_cups;
+    if (name.contains('pint')) return l10n.unit_pints;
+    if (name.contains('quart')) return l10n.unit_quarts;
+    if (name.contains('gallon')) return l10n.unit_gallons;
     if (name.contains('tablespoon')) return l10n.unit_tablespoons;
     if (name.contains('teaspoon')) return l10n.unit_teaspoons;
     if (name.contains('spoonful')) return l10n.unit_spoonfuls;
