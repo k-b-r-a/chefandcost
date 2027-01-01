@@ -17,6 +17,7 @@ import '../database/recipe_category.dart';
 import '../widgets/share_recipe_sheet.dart';
 import '../widgets/recipe_category_filter_chips_row.dart';
 import '../widgets/recipe_category_badge.dart';
+import '../widgets/recipe_category_avatar.dart';
 import '../widgets/active_group_chip.dart';
 import '../utils/recipe_import_helper.dart';
 import '../widgets/ad_free_pass_button.dart';
@@ -378,11 +379,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                     final financials = item.financials;
                     final isExpanded = _expandedRecipeId == recipe.recipePk;
 
-                    final avatarBgColor = RecipeUtils.parseColor(
-                      recipe.colour,
-                      fallback: theme.colorScheme.primary,
-                    );
-
                     final isSelected =
                         isWideWebCard && selectedRecipeId == recipe.recipePk;
 
@@ -471,14 +467,9 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                                     children: [
                                       Row(
                                         children: [
-                                          CircleAvatar(
-                                            radius: 20,
-                                            backgroundColor: avatarBgColor,
-                                            child: const Icon(
-                                              Icons.restaurant,
-                                              color: Colors.white,
-                                              size: 18,
-                                            ),
+                                          RecipeCategoryAvatar(
+                                            categoryString: recipe.category,
+                                            size: 44,
                                           ),
                                           const SizedBox(width: 12),
                                           Expanded(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../database/recipe_category.dart';
 import '../l10n/app_localizations.dart';
+import 'recipe_category_avatar.dart';
 
 /// Compact, color-coded badge indicating the recipe category on recipe cards.
 class RecipeCategoryBadge extends StatelessWidget {
@@ -43,9 +44,9 @@ class RecipeCategoryBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            category.icon,
-            size: isCompact ? 11 : 13,
+          RecipeCategoryIcon(
+            category: category,
+            size: isCompact ? 13 : 15,
             color: fgColor,
           ),
           const SizedBox(width: 4),

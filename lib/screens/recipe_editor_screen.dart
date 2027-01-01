@@ -21,6 +21,7 @@ import 'compare_ingredients_screen.dart';
 import '../services/app_tutorial_service.dart';
 import '../database/sample_manufacturing_recipe.dart';
 import '../database/recipe_category.dart';
+import '../widgets/recipe_category_avatar.dart';
 import '../widgets/share_recipe_sheet.dart';
 import '../widgets/gooey_toast.dart';
 import '../features/mold_calculator/presentation/screens/mold_calculator_screen.dart';
@@ -4483,7 +4484,11 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(cat.icon, size: 18, color: chipFg),
+                    RecipeCategoryIcon(
+                      category: cat,
+                      size: 18,
+                      color: chipFg,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       cat.localizedName(l10n),

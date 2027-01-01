@@ -24,6 +24,7 @@ import '../provider/cloud_sync_provider.dart';
 import '../utils/cloud_sync_service.dart';
 import '../utils/recipe_import_helper.dart';
 import '../widgets/gooey_toast.dart';
+import '../widgets/recipe_category_avatar.dart';
 import '../widgets/subscription_paywall_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -734,17 +735,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         padding: const EdgeInsets.all(14.0),
                         child: Row(
                           children: [
-                            CircleAvatar(
-                              radius: 22,
-                              backgroundColor: RecipeUtils.parseColor(
-                                recipe.colour,
-                                fallback: theme.colorScheme.primary,
-                              ),
-                              child: const Icon(
-                                Icons.restaurant,
-                                color: Colors.white,
-                                size: 18,
-                              ),
+                            RecipeCategoryAvatar(
+                              categoryString: recipe.category,
+                              size: 44,
                             ),
                             const SizedBox(width: 14),
                             Expanded(

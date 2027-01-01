@@ -44,9 +44,9 @@ enum RecipeCategory {
       case RecipeCategory.cocina:
         return Icons.restaurant_rounded;
       case RecipeCategory.pasteleria:
-        return Icons.cake_outlined;
+        return Icons.cake_rounded;
       case RecipeCategory.cocteleria:
-        return Icons.local_bar_outlined;
+        return Icons.local_bar_rounded;
     }
   }
 

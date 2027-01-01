@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../database/recipe_category.dart';
 import '../l10n/app_localizations.dart';
+import 'recipe_category_avatar.dart';
 
 /// Horizontal scrollable filter strip for recipe categories:
 /// [Todos, Cocina, Pastelería, Coctelería].
@@ -129,7 +130,14 @@ class RecipeCategoryFilterChipsRow extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(entry.icon, size: 18, color: chipFg),
+                      if (cat != null)
+                        RecipeCategoryIcon(
+                          category: cat,
+                          size: 18,
+                          color: chipFg,
+                        )
+                      else
+                        Icon(entry.icon, size: 18, color: chipFg),
                       const SizedBox(width: 6),
                       Text(
                         entry.label,
