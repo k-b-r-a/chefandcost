@@ -2798,6 +2798,18 @@ class $RecipeIngredientsTable extends RecipeIngredients
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _dateTimeModifiedMeta = const VerificationMeta(
     'dateTimeModified',
   );
@@ -2817,6 +2829,7 @@ class $RecipeIngredientsTable extends RecipeIngredients
     recipeFk,
     ingredientFk,
     amountNeeded,
+    sortOrder,
     dateTimeModified,
   ];
   @override
@@ -2870,6 +2883,12 @@ class $RecipeIngredientsTable extends RecipeIngredients
     } else if (isInserting) {
       context.missing(_amountNeededMeta);
     }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
     if (data.containsKey('date_time_modified')) {
       context.handle(
         _dateTimeModifiedMeta,
@@ -2904,6 +2923,10 @@ class $RecipeIngredientsTable extends RecipeIngredients
         DriftSqlType.double,
         data['${effectivePrefix}amount_needed'],
       )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
       dateTimeModified: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}date_time_modified'],
@@ -2923,12 +2946,14 @@ class RecipeIngredient extends DataClass
   final String recipeFk;
   final String ingredientFk;
   final double amountNeeded;
+  final int sortOrder;
   final DateTime? dateTimeModified;
   const RecipeIngredient({
     required this.recipeIngredientPk,
     required this.recipeFk,
     required this.ingredientFk,
     required this.amountNeeded,
+    required this.sortOrder,
     this.dateTimeModified,
   });
   @override
@@ -2938,6 +2963,7 @@ class RecipeIngredient extends DataClass
     map['recipe_fk'] = Variable<String>(recipeFk);
     map['ingredient_fk'] = Variable<String>(ingredientFk);
     map['amount_needed'] = Variable<double>(amountNeeded);
+    map['sort_order'] = Variable<int>(sortOrder);
     if (!nullToAbsent || dateTimeModified != null) {
       map['date_time_modified'] = Variable<DateTime>(dateTimeModified);
     }
@@ -2950,6 +2976,7 @@ class RecipeIngredient extends DataClass
       recipeFk: Value(recipeFk),
       ingredientFk: Value(ingredientFk),
       amountNeeded: Value(amountNeeded),
+      sortOrder: Value(sortOrder),
       dateTimeModified: dateTimeModified == null && nullToAbsent
           ? const Value.absent()
           : Value(dateTimeModified),
@@ -2968,6 +2995,7 @@ class RecipeIngredient extends DataClass
       recipeFk: serializer.fromJson<String>(json['recipeFk']),
       ingredientFk: serializer.fromJson<String>(json['ingredientFk']),
       amountNeeded: serializer.fromJson<double>(json['amountNeeded']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
       dateTimeModified: serializer.fromJson<DateTime?>(
         json['dateTimeModified'],
       ),
@@ -2981,6 +3009,7 @@ class RecipeIngredient extends DataClass
       'recipeFk': serializer.toJson<String>(recipeFk),
       'ingredientFk': serializer.toJson<String>(ingredientFk),
       'amountNeeded': serializer.toJson<double>(amountNeeded),
+      'sortOrder': serializer.toJson<int>(sortOrder),
       'dateTimeModified': serializer.toJson<DateTime?>(dateTimeModified),
     };
   }
@@ -2990,12 +3019,14 @@ class RecipeIngredient extends DataClass
     String? recipeFk,
     String? ingredientFk,
     double? amountNeeded,
+    int? sortOrder,
     Value<DateTime?> dateTimeModified = const Value.absent(),
   }) => RecipeIngredient(
     recipeIngredientPk: recipeIngredientPk ?? this.recipeIngredientPk,
     recipeFk: recipeFk ?? this.recipeFk,
     ingredientFk: ingredientFk ?? this.ingredientFk,
     amountNeeded: amountNeeded ?? this.amountNeeded,
+    sortOrder: sortOrder ?? this.sortOrder,
     dateTimeModified: dateTimeModified.present
         ? dateTimeModified.value
         : this.dateTimeModified,
@@ -3012,6 +3043,7 @@ class RecipeIngredient extends DataClass
       amountNeeded: data.amountNeeded.present
           ? data.amountNeeded.value
           : this.amountNeeded,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       dateTimeModified: data.dateTimeModified.present
           ? data.dateTimeModified.value
           : this.dateTimeModified,
@@ -3025,6 +3057,7 @@ class RecipeIngredient extends DataClass
           ..write('recipeFk: $recipeFk, ')
           ..write('ingredientFk: $ingredientFk, ')
           ..write('amountNeeded: $amountNeeded, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('dateTimeModified: $dateTimeModified')
           ..write(')'))
         .toString();
@@ -3036,6 +3069,7 @@ class RecipeIngredient extends DataClass
     recipeFk,
     ingredientFk,
     amountNeeded,
+    sortOrder,
     dateTimeModified,
   );
   @override
@@ -3046,6 +3080,7 @@ class RecipeIngredient extends DataClass
           other.recipeFk == this.recipeFk &&
           other.ingredientFk == this.ingredientFk &&
           other.amountNeeded == this.amountNeeded &&
+          other.sortOrder == this.sortOrder &&
           other.dateTimeModified == this.dateTimeModified);
 }
 
@@ -3054,6 +3089,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
   final Value<String> recipeFk;
   final Value<String> ingredientFk;
   final Value<double> amountNeeded;
+  final Value<int> sortOrder;
   final Value<DateTime?> dateTimeModified;
   final Value<int> rowid;
   const RecipeIngredientsCompanion({
@@ -3061,6 +3097,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
     this.recipeFk = const Value.absent(),
     this.ingredientFk = const Value.absent(),
     this.amountNeeded = const Value.absent(),
+    this.sortOrder = const Value.absent(),
     this.dateTimeModified = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3069,6 +3106,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
     required String recipeFk,
     required String ingredientFk,
     required double amountNeeded,
+    this.sortOrder = const Value.absent(),
     this.dateTimeModified = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : recipeFk = Value(recipeFk),
@@ -3079,6 +3117,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
     Expression<String>? recipeFk,
     Expression<String>? ingredientFk,
     Expression<double>? amountNeeded,
+    Expression<int>? sortOrder,
     Expression<DateTime>? dateTimeModified,
     Expression<int>? rowid,
   }) {
@@ -3088,6 +3127,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
       if (recipeFk != null) 'recipe_fk': recipeFk,
       if (ingredientFk != null) 'ingredient_fk': ingredientFk,
       if (amountNeeded != null) 'amount_needed': amountNeeded,
+      if (sortOrder != null) 'sort_order': sortOrder,
       if (dateTimeModified != null) 'date_time_modified': dateTimeModified,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3098,6 +3138,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
     Value<String>? recipeFk,
     Value<String>? ingredientFk,
     Value<double>? amountNeeded,
+    Value<int>? sortOrder,
     Value<DateTime?>? dateTimeModified,
     Value<int>? rowid,
   }) {
@@ -3106,6 +3147,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
       recipeFk: recipeFk ?? this.recipeFk,
       ingredientFk: ingredientFk ?? this.ingredientFk,
       amountNeeded: amountNeeded ?? this.amountNeeded,
+      sortOrder: sortOrder ?? this.sortOrder,
       dateTimeModified: dateTimeModified ?? this.dateTimeModified,
       rowid: rowid ?? this.rowid,
     );
@@ -3126,6 +3168,9 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
     if (amountNeeded.present) {
       map['amount_needed'] = Variable<double>(amountNeeded.value);
     }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
     if (dateTimeModified.present) {
       map['date_time_modified'] = Variable<DateTime>(dateTimeModified.value);
     }
@@ -3142,6 +3187,7 @@ class RecipeIngredientsCompanion extends UpdateCompanion<RecipeIngredient> {
           ..write('recipeFk: $recipeFk, ')
           ..write('ingredientFk: $ingredientFk, ')
           ..write('amountNeeded: $amountNeeded, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('dateTimeModified: $dateTimeModified, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6853,6 +6899,7 @@ typedef $$RecipeIngredientsTableCreateCompanionBuilder =
       required String recipeFk,
       required String ingredientFk,
       required double amountNeeded,
+      Value<int> sortOrder,
       Value<DateTime?> dateTimeModified,
       Value<int> rowid,
     });
@@ -6862,6 +6909,7 @@ typedef $$RecipeIngredientsTableUpdateCompanionBuilder =
       Value<String> recipeFk,
       Value<String> ingredientFk,
       Value<double> amountNeeded,
+      Value<int> sortOrder,
       Value<DateTime?> dateTimeModified,
       Value<int> rowid,
     });
@@ -6932,6 +6980,11 @@ class $$RecipeIngredientsTableFilterComposer
 
   ColumnFilters<double> get amountNeeded => $composableBuilder(
     column: $table.amountNeeded,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7006,6 +7059,11 @@ class $$RecipeIngredientsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get dateTimeModified => $composableBuilder(
     column: $table.dateTimeModified,
     builder: (column) => ColumnOrderings(column),
@@ -7076,6 +7134,9 @@ class $$RecipeIngredientsTableAnnotationComposer
     column: $table.amountNeeded,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
   GeneratedColumn<DateTime> get dateTimeModified => $composableBuilder(
     column: $table.dateTimeModified,
@@ -7166,6 +7227,7 @@ class $$RecipeIngredientsTableTableManager
                 Value<String> recipeFk = const Value.absent(),
                 Value<String> ingredientFk = const Value.absent(),
                 Value<double> amountNeeded = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
                 Value<DateTime?> dateTimeModified = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecipeIngredientsCompanion(
@@ -7173,6 +7235,7 @@ class $$RecipeIngredientsTableTableManager
                 recipeFk: recipeFk,
                 ingredientFk: ingredientFk,
                 amountNeeded: amountNeeded,
+                sortOrder: sortOrder,
                 dateTimeModified: dateTimeModified,
                 rowid: rowid,
               ),
@@ -7182,6 +7245,7 @@ class $$RecipeIngredientsTableTableManager
                 required String recipeFk,
                 required String ingredientFk,
                 required double amountNeeded,
+                Value<int> sortOrder = const Value.absent(),
                 Value<DateTime?> dateTimeModified = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecipeIngredientsCompanion.insert(
@@ -7189,6 +7253,7 @@ class $$RecipeIngredientsTableTableManager
                 recipeFk: recipeFk,
                 ingredientFk: ingredientFk,
                 amountNeeded: amountNeeded,
+                sortOrder: sortOrder,
                 dateTimeModified: dateTimeModified,
                 rowid: rowid,
               ),

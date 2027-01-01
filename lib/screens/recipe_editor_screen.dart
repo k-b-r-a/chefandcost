@@ -256,6 +256,7 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
   final List<RecipeStepData> _steps = [];
   final List<RecipeTimerData> _recipeTimers = [];
   RecipeIngredientSort _ingredientSort = RecipeIngredientSort.defaultOrder;
+  bool _isReorderingIngredients = false;
 
   // ui state for calculations
   double _currentRevenue = 0.0;
@@ -269,6 +270,8 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
   // Temporary scaling tracking
   bool _isScaledTemporarily = false;
   double? _activeScaleMultiplier;
+  double? _activeBatchCount;
+  double? _activePortionsPerBatch;
   Map<String, String>? _unscaledIngredientAmounts;
   String? _unscaledYieldText;
   final ScrollController _scaleBarScrollController = ScrollController();
@@ -1423,11 +1426,15 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
         }
         _isScaledTemporarily = false;
         _activeScaleMultiplier = 1.0;
+        _activeBatchCount = null;
+        _activePortionsPerBatch = null;
         _unscaledIngredientAmounts = null;
         _unscaledYieldText = null;
       } else {
         _isScaledTemporarily = true;
         _activeScaleMultiplier = multiplier;
+        _activeBatchCount = null;
+        _activePortionsPerBatch = null;
 
         for (var ingData in _ingredients) {
           final baseStr =
@@ -1447,7 +1454,12 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     _calculateSummary();
   }
 
-  void _applyScaledAmounts(double multiplier, double scaledYield) {
+  void _applyScaledAmounts(
+    double multiplier,
+    double scaledYield, {
+    double? batchCount,
+    double? portionsPerBatch,
+  }) {
     setState(() {
       if (_unscaledIngredientAmounts == null) {
         _unscaledIngredientAmounts = {
@@ -1469,11 +1481,15 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
         }
         _isScaledTemporarily = false;
         _activeScaleMultiplier = 1.0;
+        _activeBatchCount = null;
+        _activePortionsPerBatch = null;
         _unscaledIngredientAmounts = null;
         _unscaledYieldText = null;
       } else {
         _isScaledTemporarily = true;
         _activeScaleMultiplier = multiplier;
+        _activeBatchCount = batchCount;
+        _activePortionsPerBatch = portionsPerBatch;
 
         for (var ingData in _ingredients) {
           final baseStr =
@@ -1506,6 +1522,8 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       _unscaledYieldText = null;
       _isScaledTemporarily = false;
       _activeScaleMultiplier = null;
+      _activeBatchCount = null;
+      _activePortionsPerBatch = null;
     });
     _calculateSummary();
     final l10n = AppLocalizations.of(context)!;
@@ -1522,6 +1540,8 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
       setState(() {
         _isScaledTemporarily = false;
         _activeScaleMultiplier = null;
+        _activeBatchCount = null;
+        _activePortionsPerBatch = null;
         _unscaledIngredientAmounts = null;
         _unscaledYieldText = null;
         _initialSnapshot = _createSnapshot();
@@ -6191,6 +6211,318 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     );
   }
 
+  void _showCustomMultiplierDialog(ThemeData theme, AppLocalizations l10n) {
+    if (_ingredients.isEmpty) {
+      GooeyToast.showWarning(
+        context,
+        message: l10n.recipe_editor_add_ingredients_to_scale,
+      );
+      return;
+    }
+
+    final baseYieldStr = _unscaledYieldText ?? _yieldController.text;
+    final baseYield = RecipeUtils.parseFormattedNumber(baseYieldStr);
+    final validBaseYield = baseYield <= 0 ? 1.0 : baseYield;
+    final multiplierController = TextEditingController(
+      text: RecipeUtils.formatQuantity(_activeScaleMultiplier ?? 1.0),
+    );
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final parsedMultiplier = RecipeUtils.parseFormattedNumber(
+              multiplierController.text,
+            );
+            final isValid = parsedMultiplier > 0;
+            final displayMultiplier = isValid ? parsedMultiplier : 0.0;
+            final resultingYield = validBaseYield * displayMultiplier;
+
+            return AlertDialog(
+              key: const ValueKey('scale_custom_multiplier_dialog'),
+              title: Row(
+                children: [
+                  Icon(
+                    Icons.edit_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.scale_custom_multiplier_title,
+                      softWrap: true,
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextField(
+                    key: const ValueKey('custom_multiplier_input'),
+                    controller: multiplierController,
+                    autofocus: true,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.scale_custom_multiplier_label,
+                      hintText: l10n.scale_custom_multiplier_hint,
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer.withValues(
+                        alpha: 0.35,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${l10n.unit_portions}: ${RecipeUtils.formatQuantity(resultingYield)}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: theme.colorScheme.primary,
+                            ),
+                            softWrap: true,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            RecipeUtils.formatMultiplier(displayMultiplier),
+                            style: TextStyle(
+                              color: theme.colorScheme.onPrimary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(l10n.cancel_button, softWrap: true),
+                ),
+                FilledButton(
+                  key: const ValueKey('apply_custom_multiplier_button'),
+                  onPressed: isValid
+                      ? () {
+                          Navigator.of(dialogContext).pop();
+                          _applyScaleMultiplier(parsedMultiplier);
+                        }
+                      : null,
+                  child: Text(l10n.apply_button, softWrap: true),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showScaleByBatchDialog(ThemeData theme, AppLocalizations l10n) {
+    if (_ingredients.isEmpty) {
+      GooeyToast.showWarning(
+        context,
+        message: l10n.recipe_editor_add_ingredients_to_scale,
+      );
+      return;
+    }
+
+    final baseYieldStr = _unscaledYieldText ?? _yieldController.text;
+    final baseYield = RecipeUtils.parseFormattedNumber(baseYieldStr);
+    final validBaseYield = baseYield <= 0 ? 1.0 : baseYield;
+    final batchCountController = TextEditingController(
+      text: RecipeUtils.formatQuantity(_activeBatchCount ?? 1.0),
+    );
+    final portionsPerBatchController = TextEditingController(
+      text: RecipeUtils.formatQuantity(
+        _activePortionsPerBatch ?? validBaseYield,
+      ),
+    );
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final batchCount = RecipeUtils.parseFormattedNumber(
+              batchCountController.text,
+            );
+            final portionsPerBatch = RecipeUtils.parseFormattedNumber(
+              portionsPerBatchController.text,
+            );
+            final isValid = batchCount > 0 && portionsPerBatch > 0;
+            final result = RecipeUtils.calculateBatchPortionScale(
+              baseServings: validBaseYield,
+              batchCount: batchCount,
+              portionsPerBatch: portionsPerBatch,
+            );
+
+            return AlertDialog(
+              key: const ValueKey('scale_by_batch_dialog'),
+              title: Row(
+                children: [
+                  Icon(
+                    Icons.layers_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.scale_batch_title,
+                      softWrap: true,
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '${l10n.unit_portions}: ${RecipeUtils.formatQuantity(validBaseYield)}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    softWrap: true,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const ValueKey('batch_count_input'),
+                    controller: batchCountController,
+                    autofocus: true,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.scale_batch_count_label,
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const ValueKey('portions_per_batch_input'),
+                    controller: portionsPerBatchController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.scale_batch_portions_label,
+                      suffixText: l10n.unit_portions.toLowerCase(),
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (_) => setDialogState(() {}),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer.withValues(
+                        alpha: 0.35,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            isValid
+                                ? '${RecipeUtils.formatQuantity(batchCount)} × ${RecipeUtils.formatQuantity(portionsPerBatch)} = ${RecipeUtils.formatQuantity(result.totalPortions)} ${l10n.unit_portions.toLowerCase()}'
+                                : '—',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: theme.colorScheme.primary,
+                            ),
+                            softWrap: true,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            RecipeUtils.formatMultiplier(result.multiplier),
+                            style: TextStyle(
+                              color: theme.colorScheme.onPrimary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(l10n.cancel_button, softWrap: true),
+                ),
+                FilledButton(
+                  key: const ValueKey('apply_scale_by_batch_button'),
+                  onPressed: isValid
+                      ? () {
+                          Navigator.of(dialogContext).pop();
+                          _applyScaledAmounts(
+                            result.multiplier,
+                            result.totalPortions,
+                            batchCount: batchCount,
+                            portionsPerBatch: portionsPerBatch,
+                          );
+                        }
+                      : null,
+                  child: Text(l10n.apply_button, softWrap: true),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildScaleSelectorBar(ThemeData theme, AppLocalizations l10n) {
     final activeMultiplier = _activeScaleMultiplier ?? 1.0;
     const presets = [0.25, 0.5, 1.0, 2.0, 3.0];
@@ -6294,6 +6626,34 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
               tooltip: l10n.mold_calc_title,
               onTap: _openMoldCalculator,
             ),
+            const SizedBox(width: 6),
+            _buildScaleOptionChip(
+              theme: theme,
+              icon: Icons.layers_rounded,
+              label: _isScaledTemporarily &&
+                      _activeBatchCount != null &&
+                      _activePortionsPerBatch != null
+                  ? '${RecipeUtils.formatQuantity(_activeBatchCount!)}×${RecipeUtils.formatQuantity(_activePortionsPerBatch!)} (${RecipeUtils.formatQuantity(_activeBatchCount! * _activePortionsPerBatch!)})'
+                  : l10n.scale_batch_chip,
+              isSelected: _isScaledTemporarily &&
+                  _activeBatchCount != null &&
+                  _activePortionsPerBatch != null,
+              key: const ValueKey('scale_chip_batch_portions'),
+              tooltip: l10n.scale_batch_tooltip,
+              onTap: () => _showScaleByBatchDialog(theme, l10n),
+            ),
+            const SizedBox(width: 6),
+            _buildScaleOptionChip(
+              theme: theme,
+              icon: Icons.edit_rounded,
+              label: isCustomActive
+                  ? RecipeUtils.formatMultiplier(activeMultiplier)
+                  : l10n.scale_custom_multiplier_chip,
+              isSelected: isCustomActive,
+              key: const ValueKey('scale_chip_custom_multiplier'),
+              tooltip: l10n.scale_custom_multiplier_tooltip,
+              onTap: () => _showCustomMultiplierDialog(theme, l10n),
+            ),
           ],
         ),
       ),
@@ -6361,7 +6721,10 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
               isSelected: _ingredientSort == RecipeIngredientSort.type,
               onTap: () {
                 if (_ingredientSort != RecipeIngredientSort.type) {
-                  setState(() => _ingredientSort = RecipeIngredientSort.type);
+                  setState(() {
+                    _ingredientSort = RecipeIngredientSort.type;
+                    _isReorderingIngredients = false;
+                  });
                 }
               },
               key: const ValueKey('sort_ingredient_type'),
@@ -6375,14 +6738,36 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
               isSelected: _ingredientSort == RecipeIngredientSort.alphabetical,
               onTap: () {
                 if (_ingredientSort != RecipeIngredientSort.alphabetical) {
-                  setState(
-                    () => _ingredientSort = RecipeIngredientSort.alphabetical,
-                  );
+                  setState(() {
+                    _ingredientSort = RecipeIngredientSort.alphabetical;
+                    _isReorderingIngredients = false;
+                  });
                 }
               },
               key: const ValueKey('sort_ingredient_alphabetical'),
               tooltip: l10n.sort_alphabetical,
             ),
+            if (_ingredientSort == RecipeIngredientSort.defaultOrder &&
+                _ingredients.length > 1) ...[
+              const SizedBox(width: 6),
+              _buildSortOptionChip(
+                theme: theme,
+                label: _isReorderingIngredients
+                    ? l10n.done_button
+                    : l10n.reorder_mode_label,
+                icon: _isReorderingIngredients
+                    ? Icons.check_rounded
+                    : Icons.swap_vert_rounded,
+                isSelected: _isReorderingIngredients,
+                onTap: () {
+                  setState(
+                    () => _isReorderingIngredients = !_isReorderingIngredients,
+                  );
+                },
+                key: const ValueKey('toggle_ingredient_reorder_mode'),
+                tooltip: l10n.reorder_ingredient_tooltip,
+              ),
+            ],
           ],
         ),
       ),
@@ -6545,6 +6930,51 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
     final animationsEnabled = ref.watch(
       settingsProvider.select((s) => s.animationsEnabled),
     );
+
+    if (_ingredientSort == RecipeIngredientSort.defaultOrder &&
+        _isReorderingIngredients &&
+        _ingredients.length > 1) {
+      return SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        sliver: SliverMainAxisGroup(
+          slivers: [
+            SliverReorderableList(
+              itemCount: _ingredients.length,
+              onReorder: (oldIndex, newIndex) {
+                setState(() {
+                  if (newIndex > oldIndex) newIndex -= 1;
+                  final moved = _ingredients.removeAt(oldIndex);
+                  _ingredients.insert(newIndex, moved);
+                });
+              },
+              itemBuilder: (context, index) {
+                final itemWidget = _buildIngredientItem(
+                  index,
+                  theme.colorScheme,
+                  units,
+                  unitByPk: unitByPk,
+                  animationsEnabled: animationsEnabled,
+                );
+                final wrappedItemWidget = index == 0
+                    ? KeyedSubtree(
+                        key: _editorTutorialKeys.recipeEditorFirstIngredientKey,
+                        child: itemWidget,
+                      )
+                    : itemWidget;
+                return Padding(
+                  key: ObjectKey(_ingredients[index]),
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: wrappedItemWidget,
+                );
+              },
+            ),
+            SliverToBoxAdapter(
+              child: _buildAddIngredientSquare(theme, l10n),
+            ),
+          ],
+        ),
+      );
+    }
 
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
@@ -6768,6 +7198,26 @@ class _RecipeEditorScreenState extends ConsumerState<RecipeEditorScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                if (_ingredientSort == RecipeIngredientSort.defaultOrder &&
+                    _isReorderingIngredients &&
+                    _ingredients.length > 1)
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Tooltip(
+                      message: l10n.reorder_ingredient_tooltip,
+                      child: Padding(
+                        key: ValueKey('ingredient_drag_handle_$index'),
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Icon(
+                          Icons.drag_indicator_rounded,
+                          size: 18,
+                          color: colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.7,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 Container(
                   width: 24,
                   height: 24,

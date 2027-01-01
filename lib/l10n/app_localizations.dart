@@ -2448,6 +2448,72 @@ abstract class AppLocalizations {
   /// **'e.g. 1.5'**
   String get scale_custom_multiplier_hint;
 
+  /// No description provided for @scale_custom_multiplier_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom...'**
+  String get scale_custom_multiplier_chip;
+
+  /// No description provided for @scale_custom_multiplier_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom multiplier'**
+  String get scale_custom_multiplier_title;
+
+  /// No description provided for @scale_custom_multiplier_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier (e.g. 1.5, 4)'**
+  String get scale_custom_multiplier_label;
+
+  /// No description provided for @scale_custom_multiplier_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale by a custom multiplier'**
+  String get scale_custom_multiplier_tooltip;
+
+  /// No description provided for @scale_batch_chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches...'**
+  String get scale_batch_chip;
+
+  /// No description provided for @scale_batch_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale by batch of portions'**
+  String get scale_batch_title;
+
+  /// No description provided for @scale_batch_count_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of batches'**
+  String get scale_batch_count_label;
+
+  /// No description provided for @scale_batch_portions_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Portions per batch'**
+  String get scale_batch_portions_label;
+
+  /// No description provided for @scale_batch_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale by batches of portions'**
+  String get scale_batch_tooltip;
+
+  /// No description provided for @reorder_ingredient_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder ingredient'**
+  String get reorder_ingredient_tooltip;
+
+  /// No description provided for @reorder_mode_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get reorder_mode_label;
+
   /// No description provided for @scaled_recipe_name.
   ///
   /// In en, this message translates to:

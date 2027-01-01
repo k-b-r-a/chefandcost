@@ -543,6 +543,17 @@
     }
   },
   "scale_custom_multiplier_hint": "e.g. 1.5",
+  "scale_custom_multiplier_chip": "Custom...",
+  "scale_custom_multiplier_title": "Custom multiplier",
+  "scale_custom_multiplier_label": "Multiplier (e.g. 1.5, 4)",
+  "scale_custom_multiplier_tooltip": "Scale by a custom multiplier",
+  "scale_batch_chip": "Batches...",
+  "scale_batch_title": "Scale by batch of portions",
+  "scale_batch_count_label": "Number of batches",
+  "scale_batch_portions_label": "Portions per batch",
+  "scale_batch_tooltip": "Scale by batches of portions",
+  "reorder_ingredient_tooltip": "Reorder ingredient",
+  "reorder_mode_label": "Reorder",
   "scaled_recipe_name": "{name} (x{multiplier})",
   "@scaled_recipe_name": {
     "placeholders": {
