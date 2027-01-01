@@ -716,6 +716,7 @@ class FirestoreSyncService {
         recipeFk: recipeFk,
         ingredientFk: ingredientFk,
         amountNeeded: (m['amountNeeded'] as num?)?.toDouble() ?? 1.0,
+        sortOrder: (m['sortOrder'] as num?)?.toInt() ?? ingredients.length,
         dateTimeModified: _parseNullableDate(m['dateTimeModified']),
       );
       ingredients.add(ri);

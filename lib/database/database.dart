@@ -32,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   Future<bool> _tableExists(String tableName) async {
     final result = await customSelect(
@@ -105,6 +105,11 @@ class AppDatabase extends _$AppDatabase {
           await customStatement(
             "UPDATE units SET symbol = 'fl oz' WHERE name = 'unit_fluid_ounces' AND symbol = 'oz';",
           );
+        }
+        if (from < 4) {
+          if (!await _columnExists('recipe_ingredients', 'sort_order')) {
+            await m.addColumn(recipeIngredients, recipeIngredients.sortOrder);
+          }
         }
       },
       beforeOpen: (details) async {
@@ -550,7 +555,13 @@ class AppDatabase extends _$AppDatabase {
             ingredients,
             ingredients.ingredientPk.equalsExp(recipeIngredients.ingredientFk),
           ),
-        ])..where(recipeIngredients.recipeFk.isIn(recipeIds))).get();
+        ])
+              ..where(recipeIngredients.recipeFk.isIn(recipeIds))
+              ..orderBy([
+                OrderingTerm.asc(recipeIngredients.sortOrder),
+                OrderingTerm.asc(recipeIngredients.recipeIngredientPk),
+              ]))
+            .get();
 
         final ingsByRecipe = <String, List<RecipeIngredientWithData>>{};
         for (final row in ingRows) {
@@ -706,12 +717,14 @@ class AppDatabase extends _$AppDatabase {
           dateTimeModified: Value(DateTime.now()),
         ),
       );
-      for (final ing in detail.ingredients) {
+      for (int i = 0; i < detail.ingredients.length; i++) {
+        final ing = detail.ingredients[i];
         await into(recipeIngredients).insert(
           RecipeIngredientsCompanion.insert(
             recipeFk: newPk,
             ingredientFk: ing.ingredient.ingredientPk,
             amountNeeded: ing.entry.amountNeeded,
+            sortOrder: Value(i),
           ),
         );
       }
@@ -1245,7 +1258,13 @@ class AppDatabase extends _$AppDatabase {
         ingredients,
         ingredients.ingredientPk.equalsExp(recipeIngredients.ingredientFk),
       ),
-    ])..where(recipeIngredients.recipeFk.equals(recipePk))).get();
+    ])
+          ..where(recipeIngredients.recipeFk.equals(recipePk))
+          ..orderBy([
+            OrderingTerm.asc(recipeIngredients.sortOrder),
+            OrderingTerm.asc(recipeIngredients.recipeIngredientPk),
+          ]))
+        .get();
 
     final stepList =
         await (select(recipeSteps)

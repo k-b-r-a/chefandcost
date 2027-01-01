@@ -694,9 +694,7 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                                           ],
                                         ),
                                       ),
-                                      if (isExpanded ||
-                                          _animatingRecipeId == recipe.recipePk)
-                                        AnimatedSize(
+                                      AnimatedSize(
                                           duration: settings.animationsEnabled
                                               ? const Duration(
                                                   milliseconds: 200,
@@ -721,75 +719,6 @@ class _RecipeListScreenState extends ConsumerState<RecipeListScreen> {
                                                     const SizedBox(height: 12),
                                                     Row(
                                                       children: [
-                                                        Expanded(
-                                                          child: _buildMenuButton(
-                                                            context: context,
-                                                            icon: Icons
-                                                                .edit_outlined,
-                                                            label: l10n
-                                                                .edit_button,
-                                                            onTap: () async {
-                                                              if (isWideWeb) {
-                                                                if (ref
-                                                                        .read(
-                                                                          webLayoutProvider,
-                                                                        )
-                                                                        .selectedRecipeId !=
-                                                                    recipe
-                                                                        .recipePk) {
-                                                                  final guard = ref.read(
-                                                                    recipeCanLeaveGuardProvider,
-                                                                  );
-                                                                  if (guard !=
-                                                                          null &&
-                                                                      !await guard()) {
-                                                                    return;
-                                                                  }
-                                                                }
-                                                                ref
-                                                                    .read(
-                                                                      webLayoutProvider
-                                                                          .notifier,
-                                                                    )
-                                                                    .openRecipe(
-                                                                      recipe
-                                                                          .recipePk,
-                                                                    );
-                                                                setState(() {
-                                                                  _animatingRecipeId =
-                                                                      recipe
-                                                                          .recipePk;
-                                                                  _expandedRecipeId =
-                                                                      null;
-                                                                });
-                                                              } else {
-                                                                Navigator.of(
-                                                                      context,
-                                                                    )
-                                                                    .push(
-                                                                      MaterialPageRoute(
-                                                                        builder: (context) => RecipeEditorScreen(
-                                                                          recipeId:
-                                                                              recipe.recipePk,
-                                                                          isTemporary: isSampleManufacturingRecipe(
-                                                                            recipe
-                                                                                .recipePk,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    )
-                                                                    .then((_) {
-                                                                      setState(() {
-                                                                        _animatingRecipeId =
-                                                                            recipe.recipePk;
-                                                                        _expandedRecipeId =
-                                                                            null;
-                                                                      });
-                                                                    });
-                                                              }
-                                                            },
-                                                          ),
-                                                        ),
                                                         Expanded(
                                                           child:
                                                               _buildMenuButton(

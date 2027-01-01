@@ -150,6 +150,8 @@ class RecipeIngredients extends Table {
       text().references(Ingredients, #ingredientPk)();
 
   RealColumn get amountNeeded => real()();
+  IntColumn get sortOrder =>
+      integer().named('sort_order').withDefault(const Constant(0))();
 
   DateTimeColumn get dateTimeModified =>
       dateTime().withDefault(currentDateAndTime).nullable()();

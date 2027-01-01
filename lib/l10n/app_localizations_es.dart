@@ -1265,6 +1265,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scale_custom_multiplier_hint => 'ej. 1.5';
 
   @override
+  String get scale_custom_multiplier_chip => 'Personalizado...';
+
+  @override
+  String get scale_custom_multiplier_title => 'Multiplicador personalizado';
+
+  @override
+  String get scale_custom_multiplier_label => 'Multiplicador (ej. 1.5, 4)';
+
+  @override
+  String get scale_custom_multiplier_tooltip =>
+      'Escalar por un multiplicador personalizado';
+
+  @override
+  String get scale_batch_chip => 'Tandas...';
+
+  @override
+  String get scale_batch_title => 'Escalar por tanda de porciones';
+
+  @override
+  String get scale_batch_count_label => 'Cantidad de tandas';
+
+  @override
+  String get scale_batch_portions_label => 'Porciones por tanda';
+
+  @override
+  String get scale_batch_tooltip => 'Escalar por tandas de porciones';
+
+  @override
+  String get reorder_ingredient_tooltip => 'Reordenar ingrediente';
+
+  @override
+  String get reorder_mode_label => 'Reordenar';
+
+  @override
   String scaled_recipe_name(String name, String multiplier) {
     return '$name (x$multiplier)';
   }

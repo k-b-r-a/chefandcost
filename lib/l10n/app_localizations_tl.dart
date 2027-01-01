@@ -1260,6 +1260,39 @@ class AppLocalizationsTl extends AppLocalizations {
   String get scale_custom_multiplier_hint => 'e.g. 1.5';
 
   @override
+  String get scale_custom_multiplier_chip => 'Custom...';
+
+  @override
+  String get scale_custom_multiplier_title => 'Custom multiplier';
+
+  @override
+  String get scale_custom_multiplier_label => 'Multiplier (e.g. 1.5, 4)';
+
+  @override
+  String get scale_custom_multiplier_tooltip => 'Scale by a custom multiplier';
+
+  @override
+  String get scale_batch_chip => 'Batches...';
+
+  @override
+  String get scale_batch_title => 'Scale by batch of portions';
+
+  @override
+  String get scale_batch_count_label => 'Number of batches';
+
+  @override
+  String get scale_batch_portions_label => 'Portions per batch';
+
+  @override
+  String get scale_batch_tooltip => 'Scale by batches of portions';
+
+  @override
+  String get reorder_ingredient_tooltip => 'Reorder ingredient';
+
+  @override
+  String get reorder_mode_label => 'Reorder';
+
+  @override
   String scaled_recipe_name(String name, String multiplier) {
     return '$name (x$multiplier)';
   }

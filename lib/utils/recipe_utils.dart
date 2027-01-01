@@ -298,6 +298,24 @@ class RecipeUtils {
     return targetServings / baseServings;
   }
 
+  /// Calculates total portions and scale multiplier for batch-of-portions scaling.
+  /// Returns `(totalPortions: 0.0, multiplier: 0.0)` when batchCount <= 0 or portionsPerBatch <= 0.
+  static ({double totalPortions, double multiplier}) calculateBatchPortionScale({
+    required double baseServings,
+    required double batchCount,
+    required double portionsPerBatch,
+  }) {
+    if (batchCount <= 0 || portionsPerBatch <= 0) {
+      return (totalPortions: 0.0, multiplier: 0.0);
+    }
+    final totalPortions = batchCount * portionsPerBatch;
+    final multiplier = calculatePortionScaleMultiplier(
+      baseServings: baseServings,
+      targetServings: totalPortions,
+    );
+    return (totalPortions: totalPortions, multiplier: multiplier);
+  }
+
   /// Formats a scale multiplier cleanly (e.g. 0.25 -> "1/4x", 0.5 -> "1/2x", 1.0 -> "1x", 2.0 -> "2x").
   static String formatMultiplier(double multiplier) {
     if ((multiplier - 0.25).abs() < 0.001) return '1/4x';
